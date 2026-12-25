@@ -1,0 +1,7045 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background-color: #0e0719;
+    color: #f4f2f8;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(192, 132, 252, 0.28) rgba(7, 6, 11, 0.45);
+  }
+}
+
+.font-display {
+  font-family: "Outfit", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+.game-canvas-bg {
+  background-color: #0f071b;
+  background-image:
+    radial-gradient(ellipse 72% 44% at 50% 6%, rgba(139, 92, 246, 0.26) 0%, transparent 68%),
+    radial-gradient(circle at 16% 84%, rgba(88, 28, 135, 0.22) 0%, transparent 56%),
+    radial-gradient(circle at 86% 24%, rgba(168, 85, 247, 0.14) 0%, transparent 50%),
+    radial-gradient(circle at 76% 82%, rgba(79, 70, 229, 0.14) 0%, transparent 52%),
+    radial-gradient(ellipse 96% 88% at 50% 50%, transparent 38%, rgba(4, 2, 10, 0.72) 100%);
+}
+
+.chapter2-earth-bg {
+  background-color: #160f0a;
+  background-image:
+    radial-gradient(ellipse 76% 48% at 48% 8%, rgba(154, 104, 58, 0.34) 0%, transparent 68%),
+    radial-gradient(circle at 14% 86%, rgba(77, 124, 15, 0.2) 0%, transparent 52%),
+    radial-gradient(circle at 88% 76%, rgba(108, 66, 34, 0.28) 0%, transparent 54%),
+    radial-gradient(circle at 80% 14%, rgba(217, 169, 92, 0.12) 0%, transparent 48%),
+    radial-gradient(ellipse 96% 88% at 50% 50%, transparent 38%, rgba(8, 5, 3, 0.74) 100%);
+}
+
+.chapter2-earth-bg * {
+  scrollbar-color: rgba(132, 204, 22, 0.28) rgba(14, 10, 6, 0.45);
+}
+
+@keyframes matter-float-up {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.75);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -10px) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--drift-x, 0px)), -72px) scale(0.92);
+  }
+}
+
+@keyframes matter-spark-fly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, -40px))) scale(0.15);
+  }
+}
+
+@keyframes matter-ripple-ring {
+  0% {
+    opacity: 0.7;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.4);
+  }
+}
+
+@keyframes matter-counter-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes matter-panel-flash {
+  0% {
+    opacity: 0.85;
+    transform: translateX(-100%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(160%);
+  }
+}
+
+@keyframes matter-aura-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.04);
+  }
+}
+
+.animate-matter-float {
+  animation: matter-float-up 720ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-matter-spark {
+  animation: matter-spark-fly 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-matter-ripple {
+  animation: matter-ripple-ring 560ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-counter-pop {
+  animation: matter-counter-pop 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-panel-flash {
+  animation: matter-panel-flash 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-aura-breathe {
+  animation: matter-aura-breathe 3.6s ease-in-out infinite;
+}
+
+@keyframes upgrade-dot-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-18px, -18px, 0);
+  }
+}
+
+@keyframes upgrade-card-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.025);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.upgrade-dot-surface {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, transparent 28%),
+    linear-gradient(162deg, rgba(20, 15, 32, 0.94) 0%, rgba(10, 8, 16, 0.96) 58%, rgba(5, 4, 9, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 12px 32px rgba(0, 0, 0, 0.58);
+}
+
+.upgrade-dot-surface::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(233, 213, 255, 0.18) 1px, transparent 1px);
+  background-size: 20px 20px;
+  opacity: 0.62;
+  animation: upgrade-dot-drift 9s linear infinite;
+}
+
+.animate-upgrade-pop {
+  animation: upgrade-card-pop 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes glitch-black-anim {
+  0%,
+  82%,
+  100% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+    text-shadow:
+      -1px 0 rgba(255, 255, 255, 0.68),
+      1px 0 rgba(192, 132, 252, 0.55),
+      0 0 8px rgba(255, 255, 255, 0.25);
+  }
+  84% {
+    transform: translate3d(-1.5px, 0.5px, 0) skewX(-5deg);
+    text-shadow:
+      2px 0 rgba(255, 255, 255, 0.85),
+      -2px 0 rgba(168, 85, 247, 0.8),
+      0 0 10px rgba(255, 255, 255, 0.4);
+  }
+  87% {
+    transform: translate3d(1.5px, -0.5px, 0) skewX(4deg);
+    text-shadow:
+      -2px 0 rgba(226, 232, 240, 0.9),
+      2px 0 rgba(147, 51, 234, 0.75);
+  }
+  90% {
+    transform: translate3d(-0.5px, 0, 0) skewX(0deg);
+  }
+}
+
+@keyframes purple-glow-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.65));
+    opacity: 0.92;
+  }
+  50% {
+    filter: drop-shadow(0 0 14px rgba(192, 132, 252, 0.95));
+    opacity: 1;
+  }
+}
+
+@keyframes glitch-white-anim {
+  0%,
+  78%,
+  100% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
+  }
+  80% {
+    transform: translate3d(1.5px, -0.5px, 0) skewX(6deg);
+    text-shadow:
+      -2px 0 rgba(255, 255, 255, 0.75),
+      2px 0 rgba(203, 213, 225, 0.75),
+      0 0 12px rgba(255, 255, 255, 0.85);
+  }
+  83% {
+    transform: translate3d(-1.5px, 0.5px, 0) skewX(-5deg);
+    text-shadow:
+      2px 0 rgba(255, 255, 255, 0.85),
+      -1px 0 rgba(148, 163, 184, 0.7);
+  }
+  86% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+  }
+}
+
+.name-glitch-black {
+  display: inline-block;
+  color: #050408;
+  animation: glitch-black-anim 2.8s infinite;
+}
+
+.name-glow-purple {
+  display: inline-block;
+  color: #e9d5ff;
+  animation: purple-glow-pulse 2.2s ease-in-out infinite;
+}
+
+.name-glitch-white {
+  display: inline-block;
+  color: #ffffff;
+  animation: glitch-white-anim 2.4s infinite;
+}
+
+@keyframes matter-orbit-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes matter-orbit-reverse {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes matter-mote-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.7);
+  }
+  25% {
+    opacity: 0.55;
+  }
+  75% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -48px, 0) scale(1.1);
+  }
+}
+
+.animate-matter-orbit {
+  animation: matter-orbit-spin 18s linear infinite;
+}
+
+.animate-matter-orbit-reverse {
+  animation: matter-orbit-reverse 26s linear infinite;
+}
+
+.animate-matter-mote {
+  animation: matter-mote-rise 5.5s ease-in-out infinite;
+}
+
+.animate-matter-mote-delayed {
+  animation: matter-mote-rise 6.8s ease-in-out 2.1s infinite;
+}
+
+@keyframes settings-backdrop-fade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes settings-panel-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.84);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-settings-backdrop {
+  animation: settings-backdrop-fade 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-settings-pop {
+  animation: settings-panel-pop 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes ultimacy-dots-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-24px, -24px, 0);
+  }
+}
+
+.atomizer-surface {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 32%),
+    linear-gradient(148deg, #3c4050 0%, #232632 50%, #14151c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 30px rgba(0, 0, 0, 0.6);
+}
+
+.atomizer-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 18% 15%,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(226, 232, 240, 0.07) 38%,
+    transparent 70%
+  );
+}
+
+.ultimacy-atom-surface {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(233, 213, 255, 0.08) 0%, transparent 32%),
+    linear-gradient(148deg, #431a72 0%, #240c40 54%, #120522 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(233, 213, 255, 0.18),
+    0 14px 34px rgba(0, 0, 0, 0.66);
+}
+
+.ultimacy-atom-surface::before {
+  content: "";
+  position: absolute;
+  inset: -24px;
+  pointer-events: none;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.65) 1.4px, transparent 1.4px),
+    radial-gradient(rgba(233, 213, 255, 0.45) 1px, transparent 1px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.14) 5px, transparent 6px);
+  background-size: 24px 24px, 16px 16px, 48px 48px;
+  background-position: 0 0, 10px 8px, 12px 12px;
+  opacity: 0.72;
+  animation: ultimacy-dots-drift 9s linear infinite;
+}
+
+@keyframes reactor-glitch-shear {
+  0%,
+  74%,
+  100% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+    opacity: 0.48;
+  }
+  76% {
+    transform: translate3d(-4px, 0, 0) skewX(-6deg);
+    opacity: 0.85;
+  }
+  79% {
+    transform: translate3d(5px, -1px, 0) skewX(5deg);
+    opacity: 0.72;
+  }
+  82% {
+    transform: translate3d(-2px, 1px, 0) skewX(-2deg);
+    opacity: 0.9;
+  }
+  85% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+    opacity: 0.52;
+  }
+}
+
+@keyframes reactor-scan-drift {
+  0% {
+    transform: translate3d(0, -18px, 0);
+  }
+  100% {
+    transform: translate3d(0, 18px, 0);
+  }
+}
+
+@keyframes glitch-green-anim {
+  0%,
+  78%,
+  100% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+    color: #86efac;
+    text-shadow:
+      -1px 0 rgba(34, 197, 94, 0.8),
+      1px 0 rgba(187, 247, 208, 0.7),
+      0 0 10px rgba(74, 222, 128, 0.55);
+  }
+  80% {
+    transform: translate3d(-2px, 0.5px, 0) skewX(-7deg);
+    color: #bbf7d0;
+    text-shadow:
+      2px 0 rgba(16, 185, 129, 0.95),
+      -2px 0 rgba(22, 163, 74, 0.9),
+      0 0 14px rgba(74, 222, 128, 0.85);
+  }
+  84% {
+    transform: translate3d(2px, -0.5px, 0) skewX(6deg);
+    color: #4ade80;
+    text-shadow:
+      -2px 0 rgba(255, 255, 255, 0.8),
+      2px 0 rgba(21, 128, 61, 0.95);
+  }
+}
+
+@keyframes glitch-red-anim {
+  0%,
+  76%,
+  100% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+    color: #fca5a5;
+    text-shadow:
+      -1px 0 rgba(239, 68, 68, 0.85),
+      1px 0 rgba(254, 202, 202, 0.7),
+      0 0 10px rgba(248, 113, 113, 0.55);
+  }
+  78% {
+    transform: translate3d(2px, -0.5px, 0) skewX(7deg);
+    color: #fecaca;
+    text-shadow:
+      -2px 0 rgba(220, 38, 38, 0.95),
+      2px 0 rgba(255, 255, 255, 0.75),
+      0 0 14px rgba(239, 68, 68, 0.85);
+  }
+  82% {
+    transform: translate3d(-2px, 0.5px, 0) skewX(-5deg);
+    color: #f87171;
+    text-shadow:
+      2px 0 rgba(185, 28, 28, 0.95),
+      -1px 0 rgba(254, 226, 226, 0.8);
+  }
+}
+
+@keyframes glitch-blue-anim {
+  0%,
+  80%,
+  100% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+    color: #7dd3fc;
+    text-shadow:
+      -1px 0 rgba(56, 189, 248, 0.85),
+      1px 0 rgba(224, 242, 254, 0.75),
+      0 0 10px rgba(56, 189, 248, 0.55);
+  }
+  82% {
+    transform: translate3d(-2px, 0.5px, 0) skewX(-6deg);
+    color: #bae6fd;
+    text-shadow:
+      2px 0 rgba(14, 165, 233, 0.95),
+      -2px 0 rgba(255, 255, 255, 0.8),
+      0 0 14px rgba(56, 189, 248, 0.85);
+  }
+  86% {
+    transform: translate3d(2px, -0.5px, 0) skewX(5deg);
+    color: #38bdf8;
+    text-shadow:
+      -2px 0 rgba(2, 132, 199, 0.95),
+      2px 0 rgba(186, 230, 253, 0.8);
+  }
+}
+
+.reactor-proton-god {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #062513 0%, #04160b 52%, #020a05 100%);
+}
+
+.reactor-proton-god::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(74, 222, 128, 0.14) 0px,
+      rgba(74, 222, 128, 0.14) 2px,
+      transparent 2px,
+      transparent 9px
+    ),
+    radial-gradient(circle at 22% 18%, rgba(74, 222, 128, 0.28), transparent 62%);
+  animation:
+    reactor-glitch-shear 2.5s infinite,
+    reactor-scan-drift 4.5s linear infinite;
+}
+
+.reactor-neutron-god {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #2d070c 0%, #190407 52%, #0b0204 100%);
+}
+
+.reactor-neutron-god::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(248, 113, 113, 0.15) 0px,
+      rgba(248, 113, 113, 0.15) 2px,
+      transparent 2px,
+      transparent 9px
+    ),
+    radial-gradient(circle at 22% 18%, rgba(239, 68, 68, 0.3), transparent 62%);
+  animation:
+    reactor-glitch-shear 2.3s 0.4s infinite,
+    reactor-scan-drift 4.2s linear infinite;
+}
+
+.reactor-electron-god {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #072238 0%, #041422 52%, #020911 100%);
+}
+
+.reactor-electron-god::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(56, 189, 248, 0.15) 0px,
+      rgba(56, 189, 248, 0.15) 2px,
+      transparent 2px,
+      transparent 9px
+    ),
+    radial-gradient(circle at 22% 18%, rgba(56, 189, 248, 0.28), transparent 62%);
+  animation:
+    reactor-glitch-shear 2.4s 0.8s infinite,
+    reactor-scan-drift 4.6s linear infinite;
+}
+
+.name-glitch-green {
+  display: inline-block;
+  animation: glitch-green-anim 2.2s infinite;
+}
+
+.name-glitch-red {
+  display: inline-block;
+  animation: glitch-red-anim 2.1s infinite;
+}
+
+.name-glitch-blue {
+  display: inline-block;
+  animation: glitch-blue-anim 2.3s infinite;
+}
+
+/* THE OVERHEAT: 1s dark-red to black shading + waving animation + rising dark-red flames */
+@keyframes overheat-title-cycle {
+  0%,
+  100% {
+    color: #b91c1c;
+    transform: translate3d(0, -1.5px, 0) skewX(-3deg);
+    text-shadow:
+      0 0 10px rgba(185, 28, 28, 0.85),
+      0 0 2px rgba(248, 113, 113, 0.65);
+  }
+  25% {
+    color: #450a0a;
+    transform: translate3d(1.5px, 1.5px, 0) skewX(3deg);
+    text-shadow:
+      0 0 8px rgba(153, 27, 27, 0.7),
+      0 0 2px rgba(220, 38, 38, 0.5);
+  }
+  50% {
+    color: #050102;
+    transform: translate3d(0, 2px, 0) skewX(4deg);
+    text-shadow:
+      0 0 7px rgba(185, 28, 28, 0.9),
+      0 0 2px rgba(220, 38, 38, 0.75);
+  }
+  75% {
+    color: #7f1d1d;
+    transform: translate3d(-1.5px, 0, 0) skewX(-2deg);
+    text-shadow:
+      0 0 10px rgba(153, 27, 27, 0.8),
+      0 0 2px rgba(239, 68, 68, 0.6);
+  }
+}
+
+@keyframes overheat-char-wave {
+  0%,
+  100% {
+    transform: translate3d(0, -2.5px, 0) rotate(-1.5deg);
+    color: #b91c1c;
+    text-shadow:
+      0 0 9px rgba(185, 28, 28, 0.85),
+      0 0 2px rgba(248, 113, 113, 0.65);
+  }
+  50% {
+    transform: translate3d(0, 2.5px, 0) rotate(1.5deg);
+    color: #050102;
+    text-shadow:
+      0 0 7px rgba(185, 28, 28, 0.95),
+      0 0 2px rgba(220, 38, 38, 0.85);
+  }
+}
+
+@keyframes overheat-flame-rise {
+  0% {
+    opacity: 0.75;
+    transform: translate3d(0, 4px, 0) scaleY(0.88) scaleX(1.04) skewX(-2deg);
+  }
+  35% {
+    opacity: 0.95;
+    transform: translate3d(-2px, -6px, 0) scaleY(1.12) scaleX(0.95) skewX(3deg);
+  }
+  70% {
+    opacity: 0.82;
+    transform: translate3d(2px, -11px, 0) scaleY(1.04) scaleX(0.98) skewX(-3deg);
+  }
+  100% {
+    opacity: 0.75;
+    transform: translate3d(0, 4px, 0) scaleY(0.88) scaleX(1.04) skewX(-2deg);
+  }
+}
+
+@keyframes overheat-ember-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.7);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--ember-dx, 6px), -28px, 0) scale(1.15);
+  }
+}
+
+.reactor-overheat-card {
+  position: relative;
+  background: linear-gradient(155deg, #2a0408 0%, #150204 55%, #070102 100%);
+}
+
+.name-overheat-wave {
+  display: inline-flex;
+  align-items: baseline;
+  animation: overheat-title-cycle 1s ease-in-out infinite;
+}
+
+.overheat-char {
+  display: inline-block;
+  animation: overheat-char-wave 1s ease-in-out infinite;
+}
+
+.overheat-char:nth-child(2) {
+  animation-delay: -0.09s;
+}
+.overheat-char:nth-child(3) {
+  animation-delay: -0.18s;
+}
+.overheat-char:nth-child(4) {
+  animation-delay: -0.27s;
+}
+.overheat-char:nth-child(5) {
+  animation-delay: -0.36s;
+}
+.overheat-char:nth-child(6) {
+  animation-delay: -0.45s;
+}
+.overheat-char:nth-child(7) {
+  animation-delay: -0.54s;
+}
+.overheat-char:nth-child(8) {
+  animation-delay: -0.63s;
+}
+.overheat-char:nth-child(9) {
+  animation-delay: -0.72s;
+}
+.overheat-char:nth-child(10) {
+  animation-delay: -0.81s;
+}
+.overheat-char:nth-child(11) {
+  animation-delay: -0.9s;
+}
+.overheat-char:nth-child(12) {
+  animation-delay: -0.98s;
+}
+
+.animate-overheat-flame {
+  transform-origin: bottom center;
+  animation: overheat-flame-rise 1.25s ease-in-out infinite;
+}
+
+.animate-overheat-flame-alt {
+  transform-origin: bottom center;
+  animation: overheat-flame-rise 1.05s ease-in-out 0.38s infinite;
+}
+
+.animate-overheat-ember {
+  animation: overheat-ember-float 1.6s ease-out infinite;
+}
+
+/* ATOM MAKER: bright green-red-blue waving changing color */
+@keyframes atom-rgb-char-wave {
+  0%,
+  100% {
+    color: #4ade80;
+    transform: translate3d(0, -1.8px, 0);
+    text-shadow:
+      0 0 8px rgba(74, 222, 128, 0.85),
+      0 0 2px rgba(187, 247, 208, 0.7);
+  }
+  33% {
+    color: #f87171;
+    transform: translate3d(0, 1.8px, 0);
+    text-shadow:
+      0 0 8px rgba(248, 113, 113, 0.85),
+      0 0 2px rgba(254, 202, 202, 0.7);
+  }
+  66% {
+    color: #38bdf8;
+    transform: translate3d(0, -1.2px, 0);
+    text-shadow:
+      0 0 8px rgba(56, 189, 248, 0.85),
+      0 0 2px rgba(186, 230, 253, 0.7);
+  }
+}
+
+@keyframes atom-rgb-surface-glow {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: translate3d(-6px, 0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(6px, 0, 0);
+  }
+}
+
+.atom-rgb-maker-surface {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #0d1a14 0%, #1b0d14 50%, #0b1624 100%);
+}
+
+.atom-rgb-maker-surface::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(74, 222, 128, 0.16), transparent 48%),
+    radial-gradient(circle at 52% 55%, rgba(248, 113, 113, 0.14), transparent 50%),
+    radial-gradient(circle at 85% 28%, rgba(56, 189, 248, 0.16), transparent 48%);
+  animation: atom-rgb-surface-glow 3.2s ease-in-out infinite;
+}
+
+.name-atom-rgb-wave {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.atom-rgb-char {
+  display: inline-block;
+  animation: atom-rgb-char-wave 1.6s ease-in-out infinite;
+}
+
+.atom-rgb-char:nth-child(2) {
+  animation-delay: -0.14s;
+}
+.atom-rgb-char:nth-child(3) {
+  animation-delay: -0.28s;
+}
+.atom-rgb-char:nth-child(4) {
+  animation-delay: -0.42s;
+}
+.atom-rgb-char:nth-child(5) {
+  animation-delay: -0.56s;
+}
+.atom-rgb-char:nth-child(6) {
+  animation-delay: -0.7s;
+}
+.atom-rgb-char:nth-child(7) {
+  animation-delay: -0.84s;
+}
+.atom-rgb-char:nth-child(8) {
+  animation-delay: -0.98s;
+}
+.atom-rgb-char:nth-child(9) {
+  animation-delay: -1.12s;
+}
+.atom-rgb-char:nth-child(10) {
+  animation-delay: -1.26s;
+}
+
+/* BREAK UNIVERSE: ominous abyssal dark-matter button with periodic void distortion every ~4s */
+@keyframes break-universe-aura {
+  0%,
+  100% {
+    box-shadow:
+      0 20px 64px rgba(0, 0, 0, 0.94),
+      0 0 34px rgba(59, 7, 100, 0.36),
+      inset 0 1px 0 rgba(192, 132, 252, 0.16),
+      inset 0 -18px 34px rgba(2, 0, 6, 0.95);
+  }
+  50% {
+    box-shadow:
+      0 24px 74px rgba(0, 0, 0, 0.98),
+      0 0 54px rgba(88, 28, 135, 0.52),
+      inset 0 1px 0 rgba(216, 180, 254, 0.24),
+      inset 0 -22px 42px rgba(28, 5, 52, 0.85);
+  }
+}
+
+@keyframes break-universe-distort {
+  0%,
+  82%,
+  100% {
+    transform: translate3d(0, 0, 0) skewX(0deg) scaleY(1);
+    filter: hue-rotate(0deg) contrast(1.06) brightness(0.95);
+  }
+  83.5% {
+    transform: translate3d(-5px, 1px, 0) skewX(-6deg) scaleY(0.95);
+    filter: hue-rotate(-18deg) contrast(1.45) brightness(0.72);
+  }
+  85% {
+    transform: translate3d(6px, -2px, 0) skewX(5.5deg) scaleY(1.04);
+    filter: hue-rotate(14deg) contrast(1.55) brightness(1.16);
+  }
+  86.5% {
+    transform: translate3d(-4px, 2px, 0) skewX(-3.5deg) scaleY(0.94);
+    filter: hue-rotate(-10deg) contrast(1.38) brightness(0.62);
+  }
+  88.5% {
+    transform: translate3d(4px, -1px, 0) skewX(2.5deg) scaleY(1.02);
+    filter: hue-rotate(8deg) contrast(1.3) brightness(1.1);
+  }
+  90.5% {
+    transform: translate3d(-2px, 0, 0) skewX(-1deg) scaleY(0.99);
+    filter: hue-rotate(0deg) contrast(1.12) brightness(0.88);
+  }
+  92.5% {
+    transform: translate3d(0, 0, 0) skewX(0deg) scaleY(1);
+    filter: hue-rotate(0deg) contrast(1.06) brightness(0.95);
+  }
+}
+
+@keyframes break-universe-slice-a {
+  0%,
+  82%,
+  92.5%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 100% 0);
+  }
+  83.5% {
+    opacity: 0.78;
+    transform: translate3d(-12px, 0, 0);
+    clip-path: inset(10% 0 66% 0);
+  }
+  85.5% {
+    opacity: 0.88;
+    transform: translate3d(14px, 0, 0);
+    clip-path: inset(56% 0 16% 0);
+  }
+  87.5% {
+    opacity: 0.65;
+    transform: translate3d(-8px, 0, 0);
+    clip-path: inset(28% 0 48% 0);
+  }
+  90% {
+    opacity: 0.42;
+    transform: translate3d(9px, 0, 0);
+    clip-path: inset(74% 0 4% 0);
+  }
+}
+
+@keyframes break-universe-slice-b {
+  0%,
+  82.5%,
+  92.5%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(100% 0 0 0);
+  }
+  84.5% {
+    opacity: 0.7;
+    transform: translate3d(12px, 0, 0);
+    clip-path: inset(40% 0 34% 0);
+  }
+  86.5% {
+    opacity: 0.82;
+    transform: translate3d(-15px, 0, 0);
+    clip-path: inset(6% 0 76% 0);
+  }
+  89% {
+    opacity: 0.52;
+    transform: translate3d(7px, 0, 0);
+    clip-path: inset(68% 0 10% 0);
+  }
+}
+
+@keyframes break-universe-text-glitch {
+  0%,
+  82%,
+  92.5%,
+  100% {
+    color: #e9d5ff;
+    text-shadow:
+      0 2px 10px rgba(0, 0, 0, 0.98),
+      0 0 18px rgba(107, 33, 168, 0.72),
+      0 0 38px rgba(59, 7, 100, 0.6);
+    transform: translate3d(0, 0, 0);
+    letter-spacing: 0.34em;
+  }
+  41% {
+    color: #c4b5fd;
+    text-shadow:
+      0 2px 14px rgba(0, 0, 0, 1),
+      0 0 26px rgba(88, 28, 135, 0.88),
+      0 0 54px rgba(46, 16, 101, 0.78);
+    letter-spacing: 0.36em;
+  }
+  83.5% {
+    color: #f5d0fe;
+    text-shadow:
+      -4px 0 rgba(126, 34, 206, 0.95),
+      4px 0 rgba(15, 23, 42, 0.98),
+      0 0 22px rgba(88, 28, 135, 1);
+    transform: translate3d(3px, -1px, 0) skewX(-6deg);
+    letter-spacing: 0.38em;
+  }
+  85.5% {
+    color: #ddd6fe;
+    text-shadow:
+      5px 0 rgba(168, 85, 247, 0.85),
+      -5px 0 rgba(30, 27, 75, 0.95),
+      0 0 28px rgba(147, 51, 234, 0.85);
+    transform: translate3d(-4px, 1.5px, 0) skewX(5deg);
+    letter-spacing: 0.31em;
+  }
+  87.5% {
+    color: #9333ea;
+    text-shadow:
+      -3px 1px rgba(0, 0, 0, 1),
+      3px -1px rgba(192, 132, 252, 0.72);
+    transform: translate3d(2px, 0, 0);
+    letter-spacing: 0.35em;
+  }
+}
+
+@keyframes break-universe-nebula-drift {
+  0%,
+  100% {
+    transform: translate3d(-16px, 0, 0) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(16px, 0, 0) scale(1.1);
+    opacity: 0.98;
+  }
+}
+
+@keyframes break-universe-ominous-sweep {
+  0% {
+    transform: translateX(-110%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  55% {
+    opacity: 0.32;
+  }
+  100% {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+}
+
+.break-universe-btn {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(59, 7, 100, 0.52), transparent 64%),
+    radial-gradient(circle at 14% 50%, rgba(107, 33, 168, 0.24), transparent 44%),
+    radial-gradient(circle at 86% 50%, rgba(46, 16, 101, 0.38), transparent 46%),
+    linear-gradient(108deg, #020006 0%, #10031f 28%, #040108 50%, #16042b 76%, #020005 100%);
+  animation:
+    break-universe-aura 3.6s ease-in-out infinite,
+    break-universe-distort 4.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+
+.break-universe-btn::before,
+.break-universe-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.break-universe-btn::before {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(126, 34, 206, 0.36),
+      rgba(15, 3, 28, 0.65),
+      rgba(192, 132, 252, 0.24),
+      rgba(59, 7, 100, 0.45)
+    );
+  mix-blend-mode: screen;
+  animation: break-universe-slice-a 4.2s steps(1, end) infinite;
+}
+
+.break-universe-btn::after {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(147, 51, 234, 0.2) 0px,
+      rgba(147, 51, 234, 0.2) 2px,
+      transparent 2px,
+      transparent 5px
+    );
+  mix-blend-mode: overlay;
+  animation: break-universe-slice-b 4.2s steps(1, end) infinite;
+}
+
+.break-universe-nebula {
+  background:
+    radial-gradient(ellipse at 26% 50%, rgba(88, 28, 135, 0.28), transparent 52%),
+    radial-gradient(ellipse at 74% 50%, rgba(59, 7, 100, 0.36), transparent 52%),
+    radial-gradient(ellipse at 50% 100%, rgba(0, 0, 0, 0.85), transparent 65%);
+  animation: break-universe-nebula-drift 6.2s ease-in-out infinite;
+}
+
+.break-universe-sweep {
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(107, 33, 168, 0.2) 48%,
+    rgba(0, 0, 0, 0.55) 56%,
+    transparent 78%
+  );
+  animation: break-universe-ominous-sweep 5.4s ease-in-out infinite;
+}
+
+.break-universe-text {
+  animation:
+    break-universe-text-glitch 4.2s ease-in-out infinite;
+}
+
+/* Atom field small counter panel waving shades */
+@keyframes atom-badge-shade-drift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.atom-badge-shade-wave {
+  background: linear-gradient(
+    115deg,
+    rgba(12, 13, 20, 0.94) 0%,
+    rgba(30, 34, 46, 0.9) 28%,
+    rgba(18, 20, 30, 0.94) 52%,
+    rgba(46, 48, 64, 0.88) 76%,
+    rgba(12, 13, 20, 0.94) 100%
+  );
+  background-size: 260% 100%;
+  animation: atom-badge-shade-drift 5.5s ease-in-out infinite;
+}
+
+/* Break Universe Cutscene: escalating game collapse + glowing quotes + insanely glitching dark-purple "big bang" */
+@keyframes universe-collapse-glitch {
+  0% {
+    transform: translate3d(0, 0, 0) skewX(0deg) scale(1);
+    filter: contrast(1) saturate(1) hue-rotate(0deg);
+  }
+  18% {
+    transform: translate3d(-2px, 1px, 0) skewX(-1deg) scale(1.003);
+    filter: contrast(1.08) saturate(1.1) hue-rotate(-6deg);
+  }
+  30% {
+    transform: translate3d(4px, -2px, 0) skewX(2.5deg) scale(1.008);
+    filter: contrast(1.22) saturate(1.28) hue-rotate(12deg);
+  }
+  44% {
+    transform: translate3d(-6px, 3px, 0) skewX(-3.5deg) scale(0.992);
+    filter: contrast(1.38) saturate(0.75) hue-rotate(-28deg);
+  }
+  58% {
+    transform: translate3d(10px, -4px, 0) skewX(6deg) scale(1.018);
+    filter: contrast(1.65) saturate(1.65) hue-rotate(42deg) brightness(1.15);
+  }
+  72% {
+    transform: translate3d(-14px, 6px, 0) skewX(-8deg) scale(0.98);
+    filter: contrast(2.0) saturate(0.4) hue-rotate(-65deg) brightness(0.75);
+  }
+  84% {
+    transform: translate3d(16px, -8px, 0) skewX(11deg) scale(1.03);
+    filter: contrast(2.4) saturate(2.1) hue-rotate(110deg) invert(0.18);
+  }
+  94% {
+    transform: translate3d(-20px, 10px, 0) skewX(-14deg) scale(0.94);
+    filter: contrast(3) brightness(0.35) invert(0.45);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) skewX(0deg) scale(0.85);
+    filter: contrast(3.5) brightness(0);
+  }
+}
+
+.universe-collapsing-stage {
+  animation: universe-collapse-glitch 4s steps(18, end) forwards;
+}
+
+.cutscene-quote-glow {
+  text-shadow:
+    0 0 12px rgba(255, 255, 255, 0.92),
+    0 0 28px rgba(233, 213, 255, 0.72),
+    0 0 54px rgba(192, 132, 252, 0.45);
+}
+
+@keyframes big-bang-shake {
+  0% {
+    transform: translate3d(0, 0, 0) skewX(0deg) scale(1);
+    color: #581c87;
+  }
+  12% {
+    transform: translate3d(-6px, 3px, 0) skewX(-12deg) scale(1.12);
+    color: #3b0764;
+  }
+  24% {
+    transform: translate3d(7px, -4px, 0) skewX(14deg) scale(0.96);
+    color: #6b21a8;
+  }
+  37% {
+    transform: translate3d(-8px, -2px, 0) skewX(-10deg) scale(1.18);
+    color: #2e1065;
+  }
+  51% {
+    transform: translate3d(6px, 5px, 0) skewX(16deg) scale(1.04);
+    color: #4c1d95;
+  }
+  64% {
+    transform: translate3d(-5px, -5px, 0) skewX(-18deg) scale(1.22);
+    color: #7e22ce;
+  }
+  78% {
+    transform: translate3d(9px, 2px, 0) skewX(9deg) scale(0.94);
+    color: #1e0638;
+  }
+  90% {
+    transform: translate3d(-4px, 4px, 0) skewX(-7deg) scale(1.15);
+    color: #5b21b6;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) skewX(0deg) scale(1);
+    color: #581c87;
+  }
+}
+
+@keyframes big-bang-slice-top {
+  0%,
+  100% {
+    clip-path: inset(0 0 60% 0);
+    transform: translate3d(-7px, -2px, 0);
+    opacity: 0.92;
+  }
+  25% {
+    clip-path: inset(12% 0 42% 0);
+    transform: translate3d(9px, 1px, 0);
+    opacity: 0.78;
+  }
+  50% {
+    clip-path: inset(4% 0 70% 0);
+    transform: translate3d(-11px, 2px, 0);
+    opacity: 1;
+  }
+  75% {
+    clip-path: inset(28% 0 36% 0);
+    transform: translate3d(8px, -3px, 0);
+    opacity: 0.85;
+  }
+}
+
+@keyframes big-bang-slice-bot {
+  0%,
+  100% {
+    clip-path: inset(56% 0 0 0);
+    transform: translate3d(8px, 2px, 0);
+    opacity: 0.9;
+  }
+  25% {
+    clip-path: inset(40% 0 18% 0);
+    transform: translate3d(-10px, -1px, 0);
+    opacity: 0.96;
+  }
+  50% {
+    clip-path: inset(66% 0 4% 0);
+    transform: translate3d(12px, -2px, 0);
+    opacity: 0.82;
+  }
+  75% {
+    clip-path: inset(48% 0 22% 0);
+    transform: translate3d(-8px, 3px, 0);
+    opacity: 1;
+  }
+}
+
+.big-bang-insane-glitch {
+  position: relative;
+  color: #4c1d95;
+  text-shadow:
+    -3px 0 #c084fc,
+    3px 0 #09020f,
+    0 0 18px rgba(88, 28, 135, 0.98),
+    0 0 34px rgba(126, 34, 206, 0.85);
+  animation: big-bang-shake 0.16s steps(1, end) infinite;
+}
+
+.big-bang-insane-glitch::before,
+.big-bang-insane-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.big-bang-insane-glitch::before {
+  color: #a855f7;
+  text-shadow: -3px 0 #1e0538;
+  animation: big-bang-slice-top 0.13s steps(1, end) infinite;
+}
+
+.big-bang-insane-glitch::after {
+  color: #1e0538;
+  text-shadow: 3px 0 #e879f9;
+  animation: big-bang-slice-bot 0.11s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-matter-float,
+  .animate-matter-spark,
+  .animate-matter-ripple,
+  .animate-counter-pop,
+  .animate-panel-flash,
+  .animate-aura-breathe,
+  .animate-upgrade-pop,
+  .name-glitch-black,
+  .name-glow-purple,
+  .name-glitch-white,
+  .name-glitch-green,
+  .name-glitch-red,
+  .name-glitch-blue,
+  .name-overheat-wave,
+  .overheat-char,
+  .animate-overheat-flame,
+  .animate-overheat-flame-alt,
+  .animate-overheat-ember,
+  .atom-rgb-char,
+  .animate-matter-orbit,
+  .animate-matter-orbit-reverse,
+  .animate-matter-mote,
+  .animate-matter-mote-delayed,
+  .animate-settings-backdrop,
+  .animate-settings-pop,
+  .break-universe-btn,
+  .break-universe-nebula,
+  .break-universe-sweep,
+  .break-universe-text,
+  .atom-badge-shade-wave,
+  .universe-collapsing-stage,
+  .big-bang-insane-glitch,
+  .big-bang-insane-glitch::before,
+  .big-bang-insane-glitch::after {
+    animation: none !important;
+  }
+
+  .upgrade-dot-surface::before,
+  .ultimacy-atom-surface::before,
+  .atom-rgb-maker-surface::before,
+  .reactor-proton-god::before,
+  .reactor-neutron-god::before,
+  .reactor-electron-god::before,
+  .break-universe-btn::before,
+  .break-universe-btn::after {
+    animation: none !important;
+  }
+}
+
+/* ============================================================================
+   Graphics Quality Tiers (applied via document.documentElement.dataset.graphics)
+   Note:
+   - Never apply `filter` or `transform` to `.game-canvas-bg` / `.chapter2-earth-bg`
+     because that breaks `position: fixed` descendants and stacking contexts.
+   - Never override `filter` on `.animate-aura-breathe` (preserves Tailwind blur).
+   - Never override `animation` on `#settings-panel` (preserves modal pop-in).
+   - Intentionally preserves the Break Universe cutscene animations.
+   ============================================================================ */
+
+/* LOW — Maximum FPS: flat backgrounds, no blur, no ambient motion, crisp legible UI */
+:root[data-graphics="low"] .game-canvas-bg {
+  background-image: none;
+  background-color: #140a21;
+}
+
+:root[data-graphics="low"] .chapter2-earth-bg {
+  background-image: none;
+  background-color: #1d130c;
+}
+
+:root[data-graphics="low"] .backdrop-blur-xs,
+:root[data-graphics="low"] .backdrop-blur-sm,
+:root[data-graphics="low"] .backdrop-blur-md {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+:root[data-graphics="low"] .upgrade-dot-surface,
+:root[data-graphics="low"] .atomizer-surface,
+:root[data-graphics="low"] .ultimacy-atom-surface,
+:root[data-graphics="low"] .atom-badge-shade-wave,
+:root[data-graphics="low"] .evolution-tiers-stone,
+:root[data-graphics="low"] .single-cell-panel,
+:root[data-graphics="low"] .single-cell-jar-panel,
+:root[data-graphics="low"] .tree-of-life-btn,
+:root[data-graphics="low"] .tree-of-life-panel,
+:root[data-graphics="low"] .cell-upgrade-surface {
+  box-shadow: none !important;
+}
+
+:root[data-graphics="low"] .animate-aura-breathe,
+:root[data-graphics="low"] .animate-panel-flash,
+:root[data-graphics="low"] .animate-matter-float,
+:root[data-graphics="low"] .animate-matter-spark,
+:root[data-graphics="low"] .animate-matter-ripple,
+:root[data-graphics="low"] .animate-matter-mote,
+:root[data-graphics="low"] .animate-matter-mote-delayed,
+:root[data-graphics="low"] .animate-overheat-flame,
+:root[data-graphics="low"] .animate-overheat-flame-alt,
+:root[data-graphics="low"] .animate-overheat-ember,
+:root[data-graphics="low"] .upgrade-dot-surface::before,
+:root[data-graphics="low"] .ultimacy-atom-surface::before,
+:root[data-graphics="low"] .atom-rgb-maker-surface::before,
+:root[data-graphics="low"] .reactor-proton-god::before,
+:root[data-graphics="low"] .reactor-neutron-god::before,
+:root[data-graphics="low"] .reactor-electron-god::before,
+:root[data-graphics="low"] .break-universe-btn::before,
+:root[data-graphics="low"] .break-universe-btn::after,
+:root[data-graphics="low"] .break-universe-sweep {
+  animation: none !important;
+  opacity: 0 !important;
+  display: none !important;
+}
+
+:root[data-graphics="low"] .animate-matter-orbit,
+:root[data-graphics="low"] .animate-matter-orbit-reverse,
+:root[data-graphics="low"] .animate-counter-pop,
+:root[data-graphics="low"] .animate-upgrade-pop,
+:root[data-graphics="low"] .break-universe-btn,
+:root[data-graphics="low"] .break-universe-nebula,
+:root[data-graphics="low"] .break-universe-text,
+:root[data-graphics="low"] .atom-badge-shade-wave,
+:root[data-graphics="low"] .name-glitch-black,
+:root[data-graphics="low"] .name-glow-purple,
+:root[data-graphics="low"] .name-glitch-white,
+:root[data-graphics="low"] .name-glitch-green,
+:root[data-graphics="low"] .name-glitch-red,
+:root[data-graphics="low"] .name-glitch-blue,
+:root[data-graphics="low"] .name-overheat-wave,
+:root[data-graphics="low"] .overheat-char,
+:root[data-graphics="low"] .atom-rgb-char {
+  animation: none !important;
+  text-shadow: none !important;
+}
+
+:root[data-graphics="low"] .break-universe-btn {
+  filter: none !important;
+}
+
+:root[data-graphics="low"] .break-universe-nebula {
+  opacity: 0.45;
+}
+
+:root[data-graphics="low"] .break-universe-text {
+  color: #e9d5ff;
+  letter-spacing: 0.34em;
+}
+
+/* Keep signature upgrade colors legible when animations are disabled on LOW */
+:root[data-graphics="low"] .name-glitch-black {
+  color: #e9d5ff;
+}
+
+:root[data-graphics="low"] .name-glow-purple {
+  color: #e9d5ff;
+  filter: none !important;
+}
+
+:root[data-graphics="low"] .name-glitch-white {
+  color: #f8fafc;
+}
+
+:root[data-graphics="low"] .name-glitch-green {
+  color: #86efac;
+}
+
+:root[data-graphics="low"] .name-glitch-red {
+  color: #fca5a5;
+}
+
+:root[data-graphics="low"] .name-glitch-blue {
+  color: #7dd3fc;
+}
+
+:root[data-graphics="low"] .name-overheat-wave,
+:root[data-graphics="low"] .overheat-char {
+  color: #f87171;
+}
+
+:root[data-graphics="low"] .atom-rgb-char:nth-child(3n + 1) {
+  color: #4ade80;
+}
+
+:root[data-graphics="low"] .atom-rgb-char:nth-child(3n + 2) {
+  color: #f87171;
+}
+
+:root[data-graphics="low"] .atom-rgb-char:nth-child(3n) {
+  color: #38bdf8;
+}
+
+/* MEDIUM — Balanced: lighter blur, static subtle card dots, no frozen motes/embers */
+:root[data-graphics="medium"] .backdrop-blur-xs,
+:root[data-graphics="medium"] .backdrop-blur-sm,
+:root[data-graphics="medium"] .backdrop-blur-md {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+:root[data-graphics="medium"] .upgrade-dot-surface::before,
+:root[data-graphics="medium"] .ultimacy-atom-surface::before,
+:root[data-graphics="medium"] .atom-rgb-maker-surface::before,
+:root[data-graphics="medium"] .reactor-proton-god::before,
+:root[data-graphics="medium"] .reactor-neutron-god::before,
+:root[data-graphics="medium"] .reactor-electron-god::before {
+  animation: none !important;
+  opacity: 0.35;
+}
+
+:root[data-graphics="medium"] .animate-panel-flash,
+:root[data-graphics="medium"] .animate-matter-mote,
+:root[data-graphics="medium"] .animate-matter-mote-delayed,
+:root[data-graphics="medium"] .animate-overheat-ember {
+  animation: none !important;
+  opacity: 0 !important;
+  display: none !important;
+}
+
+:root[data-graphics="medium"] .evolution-btn,
+:root[data-graphics="medium"] .cell-upgrade-surface {
+  animation: none !important;
+}
+
+:root[data-graphics="medium"] .animate-aura-breathe {
+  animation: none !important;
+  opacity: 0.38;
+}
+
+/* ULTRA — Richer atmospheric gradients, boosted glows, vivid aura depth */
+:root[data-graphics="ultra"] .game-canvas-bg {
+  background-color: #140824;
+  background-image:
+    radial-gradient(ellipse 76% 48% at 50% 8%, rgba(147, 51, 234, 0.34) 0%, transparent 72%),
+    radial-gradient(circle at 14% 82%, rgba(107, 33, 168, 0.28) 0%, transparent 56%),
+    radial-gradient(circle at 86% 24%, rgba(126, 34, 206, 0.2) 0%, transparent 52%),
+    radial-gradient(ellipse 92% 84% at 50% 50%, transparent 38%, rgba(4, 2, 10, 0.65) 100%);
+}
+
+:root[data-graphics="ultra"] .chapter2-earth-bg {
+  background-color: #1b1008;
+  background-image:
+    radial-gradient(ellipse 78% 52% at 50% 10%, rgba(161, 90, 44, 0.46) 0%, transparent 72%),
+    radial-gradient(circle at 14% 84%, rgba(120, 68, 34, 0.4) 0%, transparent 58%),
+    radial-gradient(circle at 86% 74%, rgba(92, 58, 28, 0.32) 0%, transparent 54%),
+    radial-gradient(ellipse 94% 84% at 50% 50%, transparent 38%, rgba(9, 5, 2, 0.72) 100%);
+}
+
+:root[data-graphics="ultra"] #settings-panel,
+:root[data-graphics="ultra"] [aria-label="Matter balance"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 18px 46px rgba(0, 0, 0, 0.8),
+    0 0 32px rgba(168, 85, 247, 0.32);
+}
+
+:root[data-graphics="ultra"] .animate-aura-breathe {
+  background-color: rgba(147, 51, 234, 0.38);
+}
+
+:root[data-graphics="ultra"] .upgrade-dot-surface {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 22px rgba(147, 51, 234, 0.18),
+    0 12px 30px rgba(0, 0, 0, 0.65);
+}
+
+/* INSANE — Maximum luminous spectacle without breaking fixed stacking contexts */
+:root[data-graphics="insane"] .game-canvas-bg {
+  background-color: #120624;
+  background-image:
+    radial-gradient(ellipse 84% 56% at 50% 4%, rgba(168, 85, 247, 0.44) 0%, transparent 72%),
+    radial-gradient(circle at 12% 86%, rgba(126, 34, 206, 0.36) 0%, transparent 58%),
+    radial-gradient(circle at 88% 18%, rgba(192, 132, 252, 0.24) 0%, transparent 50%),
+    radial-gradient(circle at 76% 84%, rgba(88, 28, 135, 0.3) 0%, transparent 56%),
+    radial-gradient(ellipse 96% 86% at 50% 50%, transparent 32%, rgba(3, 1, 8, 0.78) 100%);
+}
+
+:root[data-graphics="insane"] .chapter2-earth-bg {
+  background-color: #180d05;
+  background-image:
+    radial-gradient(ellipse 84% 56% at 50% 6%, rgba(194, 108, 48, 0.56) 0%, transparent 72%),
+    radial-gradient(circle at 12% 86%, rgba(146, 78, 36, 0.48) 0%, transparent 58%),
+    radial-gradient(circle at 88% 18%, rgba(180, 120, 62, 0.24) 0%, transparent 50%),
+    radial-gradient(circle at 78% 82%, rgba(102, 58, 26, 0.42) 0%, transparent 54%),
+    radial-gradient(ellipse 96% 86% at 50% 50%, transparent 32%, rgba(6, 3, 1, 0.8) 100%);
+}
+
+:root[data-graphics="insane"] #settings-panel,
+:root[data-graphics="insane"] [aria-label="Matter balance"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 22px 58px rgba(0, 0, 0, 0.86),
+    0 0 46px rgba(192, 132, 252, 0.46);
+}
+
+:root[data-graphics="insane"] .animate-aura-breathe {
+  background-color: rgba(168, 85, 247, 0.5);
+  animation-duration: 2.6s;
+}
+
+:root[data-graphics="insane"] .upgrade-dot-surface {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 30px rgba(168, 85, 247, 0.3),
+    0 16px 38px rgba(0, 0, 0, 0.72);
+}
+
+:root[data-graphics="insane"] .upgrade-dot-surface::before {
+  animation-duration: 5.2s;
+  opacity: 0.95;
+}
+
+:root[data-graphics="insane"] .backdrop-blur-xs,
+:root[data-graphics="insane"] .backdrop-blur-sm,
+:root[data-graphics="insane"] .backdrop-blur-md {
+  backdrop-filter: blur(8px) saturate(1.25);
+  -webkit-backdrop-filter: blur(8px) saturate(1.25);
+}
+
+:root[data-graphics="insane"] .atom-badge-shade-wave {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 0 24px rgba(148, 163, 184, 0.28),
+    0 10px 26px rgba(0, 0, 0, 0.72);
+}
+
+/* REALISTIC — Grounded directional key light, beveled glass rims, contact shadows */
+:root[data-graphics="realistic"] .game-canvas-bg {
+  background-color: #0e071a;
+  background-image:
+    radial-gradient(ellipse 72% 46% at 22% 0%, rgba(196, 181, 253, 0.22) 0%, transparent 62%),
+    radial-gradient(ellipse 80% 54% at 54% 12%, rgba(126, 34, 206, 0.32) 0%, transparent 72%),
+    radial-gradient(circle at 84% 78%, rgba(88, 28, 135, 0.24) 0%, transparent 56%),
+    radial-gradient(ellipse 98% 92% at 50% 48%, transparent 34%, rgba(3, 1, 7, 0.84) 100%);
+}
+
+:root[data-graphics="realistic"] .chapter2-earth-bg {
+  background-color: #160e08;
+  background-image:
+    radial-gradient(ellipse 70% 44% at 18% 0%, rgba(251, 191, 36, 0.16) 0%, transparent 58%),
+    radial-gradient(ellipse 82% 56% at 48% 12%, rgba(148, 86, 42, 0.42) 0%, transparent 70%),
+    radial-gradient(circle at 12% 88%, rgba(74, 92, 38, 0.22) 0%, transparent 52%),
+    radial-gradient(circle at 86% 80%, rgba(92, 54, 28, 0.36) 0%, transparent 56%),
+    radial-gradient(ellipse 98% 92% at 50% 48%, transparent 32%, rgba(6, 3, 1, 0.86) 100%);
+}
+
+:root[data-graphics="realistic"] #settings-panel,
+:root[data-graphics="realistic"] [aria-label="Matter balance"],
+:root[data-graphics="realistic"] .upgrade-dot-surface {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 4px 10px rgba(0, 0, 0, 0.55),
+    0 20px 44px rgba(0, 0, 0, 0.78),
+    0 0 26px rgba(147, 51, 234, 0.2);
+}
+
+:root[data-graphics="realistic"] .evolution-tiers-stone {
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.16),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.65),
+    0 18px 40px rgba(0, 0, 0, 0.8);
+}
+
+:root[data-graphics="realistic"] .evolution-btn {
+  box-shadow:
+    inset 0 2px 1px rgba(236, 252, 203, 0.34),
+    inset 0 -3px 8px rgba(20, 10, 4, 0.68),
+    0 8px 18px rgba(0, 0, 0, 0.64),
+    0 18px 42px rgba(0, 0, 0, 0.76),
+    0 0 28px rgba(101, 163, 13, 0.28);
+}
+
+:root[data-graphics="realistic"] .single-cell-jar-panel,
+:root[data-graphics="realistic"] .tree-of-life-panel {
+  box-shadow:
+    inset 0 1px 0 rgba(236, 252, 203, 0.24),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.62),
+    0 24px 56px rgba(0, 0, 0, 0.84),
+    0 0 42px rgba(101, 163, 13, 0.22);
+}
+
+:root[data-graphics="realistic"] .backdrop-blur-xs,
+:root[data-graphics="realistic"] .backdrop-blur-sm,
+:root[data-graphics="realistic"] .backdrop-blur-md {
+  backdrop-filter: blur(9px) saturate(1.24);
+  -webkit-backdrop-filter: blur(9px) saturate(1.24);
+}
+
+:root[data-graphics="realistic"] .animate-aura-breathe {
+  background-color: rgba(139, 92, 246, 0.34);
+}
+
+/* ULTRA-REALISTIC — Observatory optical glass, multi-temp light scatter, sculpted relief */
+:root[data-graphics="ultra-realistic"] .game-canvas-bg {
+  background-color: #090412;
+  background-image:
+    radial-gradient(ellipse 68% 42% at 16% 0%, rgba(186, 230, 253, 0.2) 0%, transparent 56%),
+    radial-gradient(ellipse 84% 58% at 52% 8%, rgba(147, 51, 234, 0.38) 0%, transparent 70%),
+    radial-gradient(circle at 86% 24%, rgba(217, 70, 239, 0.18) 0%, transparent 48%),
+    radial-gradient(circle at 18% 84%, rgba(56, 189, 248, 0.1) 0%, transparent 50%),
+    radial-gradient(ellipse 100% 94% at 50% 48%, transparent 28%, rgba(1, 0, 4, 0.9) 100%);
+}
+
+:root[data-graphics="ultra-realistic"] .chapter2-earth-bg {
+  background-color: #120b05;
+  background-image:
+    radial-gradient(ellipse 66% 42% at 14% 0%, rgba(254, 240, 138, 0.22) 0%, transparent 54%),
+    radial-gradient(ellipse 82% 54% at 44% 10%, rgba(168, 98, 46, 0.48) 0%, transparent 68%),
+    radial-gradient(circle at 10% 88%, rgba(101, 163, 13, 0.22) 0%, transparent 50%),
+    radial-gradient(circle at 88% 76%, rgba(120, 68, 32, 0.4) 0%, transparent 54%),
+    radial-gradient(ellipse 100% 94% at 50% 48%, transparent 28%, rgba(3, 1, 0, 0.9) 100%);
+}
+
+:root[data-graphics="ultra-realistic"] #settings-panel,
+:root[data-graphics="ultra-realistic"] [aria-label="Matter balance"],
+:root[data-graphics="ultra-realistic"] .upgrade-dot-surface {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -2px 2px rgba(0, 0, 0, 0.6),
+    0 6px 14px rgba(0, 0, 0, 0.62),
+    0 24px 56px rgba(0, 0, 0, 0.85),
+    0 0 36px rgba(168, 85, 247, 0.28);
+}
+
+:root[data-graphics="ultra-realistic"] .evolution-btn {
+  box-shadow:
+    inset 0 2px 1px rgba(236, 252, 203, 0.38),
+    inset 0 -4px 10px rgba(20, 10, 4, 0.72),
+    0 10px 22px rgba(0, 0, 0, 0.66),
+    0 22px 48px rgba(0, 0, 0, 0.78),
+    0 0 34px rgba(132, 204, 22, 0.32);
+}
+
+:root[data-graphics="ultra-realistic"] .evolution-tiers-stone {
+  box-shadow:
+    inset 0 2px 1px rgba(245, 245, 244, 0.24),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.78),
+    0 8px 18px rgba(0, 0, 0, 0.65),
+    0 24px 54px rgba(0, 0, 0, 0.84);
+}
+
+:root[data-graphics="ultra-realistic"] .single-cell-jar-panel,
+:root[data-graphics="ultra-realistic"] .tree-of-life-panel {
+  box-shadow:
+    inset 0 1px 1px rgba(236, 252, 203, 0.3),
+    inset 0 -3px 7px rgba(0, 0, 0, 0.7),
+    0 28px 66px rgba(0, 0, 0, 0.88),
+    0 0 54px rgba(101, 163, 13, 0.28);
+}
+
+:root[data-graphics="ultra-realistic"] .backdrop-blur-xs,
+:root[data-graphics="ultra-realistic"] .backdrop-blur-sm,
+:root[data-graphics="ultra-realistic"] .backdrop-blur-md {
+  backdrop-filter: blur(11px) saturate(1.32);
+  -webkit-backdrop-filter: blur(11px) saturate(1.32);
+}
+
+:root[data-graphics="ultra-realistic"] .animate-aura-breathe {
+  background-color: rgba(168, 85, 247, 0.44);
+  animation-duration: 2.8s;
+}
+
+/* REAL LIFE — Full cinematic skylight, deep-space dust bands, embossed tactile stone, optical glass */
+:root[data-graphics="real-life"] .game-canvas-bg {
+  background-color: #05020a;
+  background-image:
+    radial-gradient(ellipse 62% 38% at 12% 0%, rgba(224, 242, 254, 0.26) 0%, transparent 52%),
+    radial-gradient(ellipse 90% 34% at 46% 36%, rgba(192, 132, 252, 0.16) 0%, transparent 66%),
+    radial-gradient(ellipse 84% 58% at 54% 6%, rgba(147, 51, 234, 0.42) 0%, transparent 72%),
+    radial-gradient(circle at 88% 22%, rgba(244, 114, 182, 0.16) 0%, transparent 46%),
+    radial-gradient(circle at 14% 86%, rgba(56, 189, 248, 0.16) 0%, transparent 52%),
+    radial-gradient(ellipse 100% 96% at 50% 48%, transparent 24%, rgba(0, 0, 0, 0.94) 100%);
+}
+
+:root[data-graphics="real-life"] .chapter2-earth-bg {
+  background-color: #0f0904;
+  background-image:
+    radial-gradient(ellipse 60% 38% at 10% 0%, rgba(254, 249, 195, 0.3) 0%, transparent 50%),
+    radial-gradient(ellipse 76% 48% at 38% 8%, rgba(190, 118, 52, 0.52) 0%, transparent 66%),
+    radial-gradient(circle at 10% 90%, rgba(132, 204, 22, 0.28) 0%, transparent 48%),
+    radial-gradient(circle at 88% 18%, rgba(251, 191, 36, 0.18) 0%, transparent 46%),
+    radial-gradient(circle at 84% 82%, rgba(120, 68, 32, 0.44) 0%, transparent 56%),
+    radial-gradient(ellipse 100% 96% at 50% 48%, transparent 24%, rgba(2, 1, 0, 0.94) 100%);
+}
+
+:root[data-graphics="real-life"] #settings-panel,
+:root[data-graphics="real-life"] [aria-label="Matter balance"],
+:root[data-graphics="real-life"] .upgrade-dot-surface {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.68),
+    0 2px 4px rgba(0, 0, 0, 0.55),
+    0 10px 20px rgba(0, 0, 0, 0.7),
+    0 28px 66px rgba(0, 0, 0, 0.88),
+    0 0 42px rgba(192, 132, 252, 0.34);
+}
+
+:root[data-graphics="real-life"] .evolution-btn {
+  box-shadow:
+    inset 0 2px 2px rgba(236, 252, 203, 0.46),
+    inset 0 -5px 12px rgba(15, 7, 2, 0.8),
+    0 4px 8px rgba(0, 0, 0, 0.62),
+    0 18px 36px rgba(0, 0, 0, 0.8),
+    0 0 48px rgba(132, 204, 22, 0.44);
+}
+
+:root[data-graphics="real-life"] .evolution-tiers-stone {
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.3),
+    inset 0 -5px 12px rgba(0, 0, 0, 0.84),
+    0 6px 12px rgba(0, 0, 0, 0.66),
+    0 26px 62px rgba(0, 0, 0, 0.9);
+}
+
+:root[data-graphics="real-life"] .single-cell-panel {
+  box-shadow:
+    inset 0 1px 1px rgba(217, 249, 157, 0.32),
+    inset 0 -2px 6px rgba(12, 7, 2, 0.75),
+    0 14px 36px rgba(0, 0, 0, 0.8),
+    0 0 24px rgba(101, 163, 13, 0.24);
+}
+
+:root[data-graphics="real-life"] .single-cell-jar-panel,
+:root[data-graphics="real-life"] .tree-of-life-panel {
+  box-shadow:
+    inset 0 2px 1px rgba(236, 252, 203, 0.38),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.78),
+    0 32px 78px rgba(0, 0, 0, 0.92),
+    0 0 68px rgba(132, 204, 22, 0.32);
+}
+
+:root[data-graphics="real-life"] .backdrop-blur-xs,
+:root[data-graphics="real-life"] .backdrop-blur-sm,
+:root[data-graphics="real-life"] .backdrop-blur-md {
+  backdrop-filter: blur(14px) saturate(1.42);
+  -webkit-backdrop-filter: blur(14px) saturate(1.42);
+}
+
+:root[data-graphics="real-life"] .animate-aura-breathe {
+  background-color: rgba(192, 132, 252, 0.52);
+  animation-duration: 2.4s;
+}
+
+:root[data-graphics="real-life"] .upgrade-dot-surface::before {
+  animation-duration: 4.8s;
+  opacity: 0.98;
+}
+
+:root[data-graphics="real-life"] .atom-badge-shade-wave {
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.34),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.65),
+    0 0 32px rgba(186, 230, 253, 0.34),
+    0 14px 34px rgba(0, 0, 0, 0.82);
+}
+
+/* ============================================================================
+   Chapter 2: Evolution, Stony Tiers Panel, Single Cell Organism, Tree of Life
+   ============================================================================ */
+
+@keyframes evolution-moss-breathe {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.evolution-btn {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(236, 252, 203, 0.14) 0%, transparent 34%),
+    linear-gradient(
+      128deg,
+      #1d4a23 0%,
+      #346028 28%,
+      #4f4c22 56%,
+      #523219 82%,
+      #2b1a0e 100%
+    );
+  background-size: 210% 210%;
+  box-shadow:
+    inset 0 1px 0 rgba(236, 252, 203, 0.24),
+    0 18px 42px rgba(0, 0, 0, 0.65);
+  animation: evolution-moss-breathe 7.5s ease-in-out infinite;
+}
+
+.evolution-tiers-stone {
+  position: relative;
+  overflow: hidden;
+  background-color: #222120;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, transparent 28%),
+    radial-gradient(rgba(196, 193, 185, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(12, 11, 10, 0.28) 1.4px, transparent 1.4px),
+    linear-gradient(160deg, #333230 0%, #232221 50%, #171615 100%);
+  background-size: 100% 100%, 14px 14px, 21px 21px, 100% 100%;
+  background-position: 0 0, 0 0, 7px 9px, 0 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 16px 38px rgba(0, 0, 0, 0.68);
+}
+
+.single-cell-panel {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(217, 249, 157, 0.09) 0%, transparent 32%),
+    radial-gradient(circle at 18% 22%, rgba(114, 148, 62, 0.22), transparent 58%),
+    radial-gradient(circle at 86% 84%, rgba(120, 72, 34, 0.28), transparent 56%),
+    linear-gradient(150deg, #1d2213 0%, #21170e 58%, #140d08 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(217, 249, 157, 0.16),
+    0 12px 30px rgba(0, 0, 0, 0.66);
+}
+
+.tree-of-life-btn {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(217, 249, 157, 0.12) 0%, transparent 45%),
+    linear-gradient(135deg, #273e18 0%, #3a3419 52%, #2c1c0f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(217, 249, 157, 0.2),
+    0 10px 26px rgba(0, 0, 0, 0.62);
+}
+
+.tree-of-life-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 20% 50%, rgba(163, 230, 53, 0.22), transparent 58%);
+  opacity: 0.72;
+}
+
+.tree-of-life-panel {
+  background:
+    linear-gradient(180deg, rgba(217, 249, 157, 0.05) 0%, transparent 18%),
+    radial-gradient(ellipse 68% 48% at 50% 6%, rgba(84, 122, 42, 0.28) 0%, transparent 70%),
+    radial-gradient(circle at 18% 84%, rgba(102, 62, 30, 0.34) 0%, transparent 56%),
+    radial-gradient(circle at 84% 78%, rgba(56, 76, 26, 0.26) 0%, transparent 52%),
+    linear-gradient(165deg, rgba(26, 21, 14, 0.98) 0%, rgba(18, 14, 9, 0.99) 56%, rgba(11, 8, 5, 0.99) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(236, 252, 203, 0.16),
+    0 32px 84px rgba(0, 0, 0, 0.9),
+    0 0 60px rgba(77, 124, 15, 0.22);
+}
+
+:root[data-graphics="low"] .evolution-btn {
+  animation: none !important;
+  box-shadow: none;
+}
+
+:root[data-graphics="low"] .tree-of-life-btn::before {
+  opacity: 0 !important;
+  display: none !important;
+}
+
+:root[data-graphics="ultra"] .evolution-btn {
+  box-shadow:
+    inset 0 1px 0 rgba(190, 242, 100, 0.28),
+    0 12px 32px rgba(0, 0, 0, 0.7),
+    0 0 24px rgba(77, 124, 15, 0.28);
+}
+
+:root[data-graphics="insane"] .evolution-btn {
+  animation-duration: 4.5s;
+  box-shadow:
+    inset 0 1px 0 rgba(217, 249, 157, 0.36),
+    0 14px 38px rgba(0, 0, 0, 0.76),
+    0 0 36px rgba(101, 163, 13, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evolution-btn {
+    animation: none !important;
+  }
+}
+
+@keyframes evolution-banner-fade {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translate3d(0, 10px, 0);
+  }
+  16% {
+    opacity: 1;
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  72% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08) translate3d(0, -12px, 0);
+  }
+}
+
+.evolution-burst-banner {
+  animation: evolution-banner-fade 2.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evolution-burst-banner {
+    animation: none !important;
+    opacity: 1;
+  }
+}
+
+/* Single Cell Organism Jar & 3 Cell Upgrades (organic translucent bio-shading) */
+@keyframes cell-membrane-drift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes cell-title-pulse {
+  0%,
+  100% {
+    color: #d9f99d;
+    text-shadow: 0 0 8px rgba(132, 204, 22, 0.45);
+  }
+  50% {
+    color: #86efac;
+    text-shadow: 0 0 14px rgba(74, 222, 128, 0.72);
+  }
+}
+
+.single-cell-jar-panel {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(217, 249, 157, 0.08) 0%, transparent 24%),
+    radial-gradient(ellipse 75% 45% at 50% 0%, rgba(132, 204, 22, 0.22), transparent 65%),
+    radial-gradient(circle at 20% 88%, rgba(77, 124, 15, 0.24), transparent 55%),
+    linear-gradient(168deg, rgba(24, 34, 16, 0.96) 0%, rgba(25, 19, 12, 0.97) 56%, rgba(15, 11, 7, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(217, 249, 157, 0.16),
+    0 18px 44px rgba(0, 0, 0, 0.7);
+}
+
+.cell-upgrade-surface {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(217, 249, 157, 0.07) 0%, transparent 30%),
+    radial-gradient(circle at 14% 20%, rgba(163, 230, 53, 0.18), transparent 52%),
+    radial-gradient(circle at 88% 82%, rgba(52, 211, 153, 0.15), transparent 54%),
+    linear-gradient(128deg, #182a14 0%, #1f3417 42%, #1b2511 72%, #19140d 100%);
+  background-size: 180% 180%;
+  animation: cell-membrane-drift 6.5s ease-in-out infinite;
+}
+
+.cell-upgrade-surface::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+  background-image:
+    radial-gradient(rgba(190, 242, 100, 0.18) 2px, transparent 2.6px),
+    radial-gradient(rgba(110, 231, 183, 0.14) 1.5px, transparent 2.2px);
+  background-size: 26px 26px, 19px 19px;
+  background-position: 0 0, 11px 9px;
+  opacity: 0.72;
+  animation: upgrade-dot-drift 11s linear infinite;
+}
+
+.cell-upgrade-title {
+  animation: cell-title-pulse 3.2s ease-in-out infinite;
+}
+
+:root[data-graphics="low"] .cell-upgrade-surface,
+:root[data-graphics="low"] .cell-upgrade-title {
+  animation: none !important;
+  text-shadow: none !important;
+}
+
+:root[data-graphics="low"] .cell-upgrade-surface::before {
+  animation: none !important;
+  opacity: 0 !important;
+  display: none !important;
+}
+
+:root[data-graphics="low"] .cell-upgrade-title {
+  color: #bef264;
+}
+
+:root[data-graphics="medium"] .cell-upgrade-surface::before {
+  animation: none !important;
+  opacity: 0.35;
+}
+
+:root[data-graphics="ultra"] .cell-upgrade-surface::before {
+  opacity: 0.8;
+}
+
+:root[data-graphics="insane"] .cell-upgrade-surface::before,
+:root[data-graphics="realistic"] .cell-upgrade-surface::before,
+:root[data-graphics="ultra-realistic"] .cell-upgrade-surface::before,
+:root[data-graphics="real-life"] .cell-upgrade-surface::before {
+  animation-duration: 7.5s;
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell-upgrade-surface,
+  .cell-upgrade-surface::before,
+  .cell-upgrade-title,
+  .options-sun-btn,
+  .options-dropdown-tab {
+    animation: none !important;
+  }
+}
+
+@keyframes options-dropdown-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes options-sun-pulse {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.78),
+      0 0 22px rgba(251, 191, 36, 0.5),
+      0 10px 26px rgba(0, 0, 0, 0.62);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 0 34px rgba(253, 224, 71, 0.72),
+      0 12px 30px rgba(0, 0, 0, 0.68);
+  }
+}
+
+.options-sun-btn {
+  animation: options-sun-pulse 3.6s ease-in-out infinite;
+}
+
+.options-dropdown-tab {
+  transform-origin: top right;
+  animation: options-dropdown-in 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+:root[data-graphics="low"] .options-sun-btn {
+  animation: none !important;
+  box-shadow: none !important;
+}
+
+:root[data-graphics="low"] .options-dropdown-tab {
+  animation: none !important;
+}
+
+@keyframes toast-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.animate-toast-countdown {
+  transform-origin: left center;
+  animation: toast-countdown 3.4s linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-toast-countdown {
+    animation: none;
+  }
+}
+
+:root[data-graphics="low"] .animate-toast-countdown {
+  animation: none !important;
+}
+
+/* ============================================================================
+   Mytosis & Rune of Cycle — Carved Greyish Stone & Earthly Brown Sanctuary
+   ============================================================================ */
+
+.mytosis-stone-panel {
+  background:
+    radial-gradient(ellipse 78% 42% at 18% 0%, rgba(168, 128, 86, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse 68% 46% at 88% 100%, rgba(92, 67, 48, 0.22) 0%, transparent 65%),
+    repeating-linear-gradient(
+      118deg,
+      rgba(255, 245, 232, 0.014) 0px,
+      rgba(255, 245, 232, 0.014) 2px,
+      transparent 2px,
+      transparent 9px
+    ),
+    linear-gradient(165deg, #2b2621 0%, #201c18 52%, #181410 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(232, 223, 211, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 24px 60px rgba(0, 0, 0, 0.78);
+}
+
+.rune-altar-stone {
+  background:
+    radial-gradient(circle at 50% 34%, rgba(184, 140, 94, 0.15) 0%, rgba(64, 48, 36, 0.18) 46%, transparent 74%),
+    linear-gradient(175deg, #24201c 0%, #191512 100%);
+  box-shadow:
+    inset 0 2px 10px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(232, 223, 211, 0.08);
+}
+
+.rune-tablet-card {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(232, 223, 211, 0.045) 0%, transparent 55%),
+    linear-gradient(160deg, #292420 0%, #1f1b17 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(232, 223, 211, 0.09),
+    0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.rune-tablet-card-owned {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 14% 8%, rgba(184, 140, 94, 0.12) 0%, transparent 60%),
+    linear-gradient(160deg, #2e2721 0%, #211c17 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 225, 198, 0.16),
+    0 10px 24px rgba(0, 0, 0, 0.42);
+}
+
+/* ===== Unique Unlocked Rune Palettes (Beauty escalates with rarity!) ===== */
+
+/* Common 1: Genesis — Warm Alabaster & Sunlit Limestone */
+.rune-owned-genesis {
+  background:
+    radial-gradient(circle at 16% 12%, rgba(235, 226, 211, 0.16) 0%, transparent 56%),
+    radial-gradient(circle at 90% 95%, rgba(179, 158, 130, 0.12) 0%, transparent 52%),
+    linear-gradient(155deg, #322c25 0%, #231f1a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 238, 226, 0.22),
+    0 10px 24px rgba(0, 0, 0, 0.44);
+}
+
+/* Common 2: Cellular — Honey Quartz & Pale Celadon */
+.rune-owned-cellular {
+  background:
+    radial-gradient(circle at 16% 12%, rgba(223, 192, 141, 0.2) 0%, transparent 58%),
+    radial-gradient(circle at 88% 92%, rgba(155, 168, 130, 0.16) 0%, transparent 55%),
+    linear-gradient(155deg, #332c21 0%, #212018 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(247, 229, 194, 0.24),
+    0 10px 26px rgba(0, 0, 0, 0.46),
+    0 0 18px rgba(223, 192, 141, 0.1);
+}
+
+/* Uncommon 3: Mutation — Vibrant Moss Jade & Sunlit Sprout */
+.rune-owned-mutation {
+  background:
+    radial-gradient(circle at 14% 10%, rgba(94, 227, 137, 0.25) 0%, transparent 56%),
+    radial-gradient(circle at 92% 90%, rgba(190, 242, 100, 0.16) 0%, transparent 54%),
+    linear-gradient(152deg, #1b3123 0%, #152119 56%, #131a14 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(167, 243, 190, 0.3),
+    0 12px 28px rgba(0, 0, 0, 0.5),
+    0 0 24px rgba(74, 222, 128, 0.16);
+}
+
+/* Uncommon 4: Symbiosis — Lagoon Turquoise & Aquamarine */
+.rune-owned-symbiosis {
+  background:
+    radial-gradient(circle at 14% 10%, rgba(45, 212, 191, 0.28) 0%, transparent 58%),
+    radial-gradient(circle at 90% 88%, rgba(126, 247, 230, 0.18) 0%, transparent 55%),
+    linear-gradient(152deg, #142f2d 0%, #122223 55%, #11191a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(153, 246, 228, 0.32),
+    0 12px 30px rgba(0, 0, 0, 0.52),
+    0 0 26px rgba(45, 212, 191, 0.2);
+}
+
+/* Rare 5: Adaptation — Glacier Sapphire & Cerulean Sky */
+.rune-owned-adaptation {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.36) 0%, transparent 54%),
+    radial-gradient(circle at 90% 90%, rgba(129, 140, 248, 0.26) 0%, transparent 56%),
+    linear-gradient(148deg, #14263b 0%, #141c31 54%, #101522 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(186, 230, 253, 0.42),
+    inset 0 -1px 0 rgba(129, 140, 248, 0.22),
+    0 14px 32px rgba(0, 0, 0, 0.54),
+    0 0 30px rgba(56, 189, 248, 0.26);
+}
+
+/* Rare 6: Chromosome — Royal Amethyst & Iris Silk */
+.rune-owned-chromosome {
+  background:
+    radial-gradient(circle at 14% 8%, rgba(192, 132, 252, 0.38) 0%, transparent 55%),
+    radial-gradient(circle at 88% 92%, rgba(129, 140, 248, 0.28) 0%, transparent 58%),
+    linear-gradient(148deg, #2b1840 0%, #1d1431 54%, #141021 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(233, 213, 255, 0.44),
+    inset 0 -1px 0 rgba(168, 85, 247, 0.28),
+    0 14px 34px rgba(0, 0, 0, 0.56),
+    0 0 34px rgba(168, 85, 247, 0.3);
+}
+
+/* Legendary 7: Ascension — Solar Liquid Gold & Burnished Topaz */
+.rune-owned-ascension {
+  background:
+    radial-gradient(circle at 14% 6%, rgba(254, 240, 138, 0.42) 0%, transparent 48%),
+    radial-gradient(circle at 86% 90%, rgba(245, 158, 11, 0.32) 0%, transparent 56%),
+    linear-gradient(142deg, #3f2b0d 0%, #2a1c0a 52%, #1b1309 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(254, 243, 199, 0.6),
+    inset 0 -1px 0 rgba(245, 158, 11, 0.36),
+    0 16px 38px rgba(0, 0, 0, 0.6),
+    0 0 38px rgba(251, 191, 36, 0.36),
+    0 0 12px rgba(254, 240, 138, 0.22);
+}
+
+/* Legendary 8: Primordial — Volcanic Rose-Crimson & Molten Copper */
+.rune-owned-primordial {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(251, 113, 133, 0.44) 0%, transparent 50%),
+    radial-gradient(circle at 88% 88%, rgba(249, 115, 22, 0.36) 0%, transparent 54%),
+    radial-gradient(circle at 52% 100%, rgba(253, 224, 71, 0.16) 0%, transparent 42%),
+    linear-gradient(142deg, #3e171f 0%, #2c1414 52%, #1a0f0e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 205, 210, 0.56),
+    inset 0 -1px 0 rgba(249, 115, 22, 0.4),
+    0 16px 40px rgba(0, 0, 0, 0.62),
+    0 0 42px rgba(251, 113, 133, 0.38),
+    0 0 16px rgba(249, 115, 22, 0.26);
+}
+
+/* Mythical 9: Transcendence — Celestial Aurora (Orchid, Violet & Cyan) */
+.rune-owned-transcendence {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(244, 114, 182, 0.5) 0%, transparent 48%),
+    radial-gradient(circle at 88% 12%, rgba(34, 211, 238, 0.38) 0%, transparent 46%),
+    radial-gradient(circle at 52% 96%, rgba(167, 139, 250, 0.42) 0%, transparent 52%),
+    linear-gradient(138deg, #2f143c 0%, #1d163b 48%, #102436 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(252, 231, 243, 0.68),
+    inset 0 -1px 0 rgba(34, 211, 238, 0.42),
+    0 18px 44px rgba(0, 0, 0, 0.64),
+    0 0 46px rgba(217, 70, 239, 0.42),
+    0 0 22px rgba(34, 211, 238, 0.26);
+}
+
+/* Mythical 10: Omnigenesis — Sovereign Prismatic Opal & Starlight */
+.rune-owned-omnigenesis {
+  background:
+    radial-gradient(circle at 12% 6%, rgba(254, 240, 138, 0.54) 0%, transparent 46%),
+    radial-gradient(circle at 90% 10%, rgba(103, 232, 249, 0.44) 0%, transparent 44%),
+    radial-gradient(circle at 22% 96%, rgba(249, 168, 212, 0.44) 0%, transparent 48%),
+    radial-gradient(circle at 84% 92%, rgba(196, 181, 253, 0.42) 0%, transparent 50%),
+    linear-gradient(135deg, #352916 0%, #2b1a36 42%, #132837 78%, #262212 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1px 0 rgba(103, 232, 249, 0.48),
+    0 20px 48px rgba(0, 0, 0, 0.68),
+    0 0 54px rgba(253, 224, 71, 0.44),
+    0 0 28px rgba(249, 168, 212, 0.34),
+    0 0 18px rgba(103, 232, 249, 0.3);
+}
+
+/* ===== Divinity Runes (11–18): Golden Shining White Celestial Sanctuary ===== */
+.rune-owned-solstice,
+.rune-owned-aetheris,
+.rune-owned-luminara,
+.rune-owned-seraphim,
+.rune-owned-empyrean,
+.rune-owned-halcyon,
+.rune-owned-celestia,
+.rune-owned-eternity {
+  background:
+    radial-gradient(circle at 14% 8%, rgba(255, 255, 255, 0.42) 0%, transparent 46%),
+    radial-gradient(circle at 88% 12%, rgba(253, 230, 138, 0.38) 0%, transparent 48%),
+    radial-gradient(circle at 50% 96%, rgba(245, 208, 97, 0.28) 0%, transparent 52%),
+    linear-gradient(142deg, #3c331c 0%, #2b2416 46%, #1f1b13 78%, #362e19 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(250, 204, 21, 0.48),
+    0 18px 42px rgba(0, 0, 0, 0.66),
+    0 0 38px rgba(255, 244, 196, 0.36),
+    0 0 18px rgba(251, 191, 36, 0.28);
+}
+
+.rune-owned-luminara,
+.rune-owned-seraphim {
+  background:
+    radial-gradient(circle at 16% 6%, rgba(255, 255, 255, 0.5) 0%, transparent 45%),
+    radial-gradient(circle at 86% 88%, rgba(251, 191, 36, 0.42) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(255, 252, 235, 0.14) 0%, transparent 62%),
+    linear-gradient(138deg, #43391e 0%, #2f2818 50%, #3d331a 100%);
+}
+
+.rune-owned-empyrean,
+.rune-owned-halcyon {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.56) 0%, transparent 44%),
+    radial-gradient(circle at 90% 10%, rgba(254, 240, 138, 0.46) 0%, transparent 46%),
+    radial-gradient(circle at 24% 94%, rgba(245, 158, 11, 0.34) 0%, transparent 50%),
+    linear-gradient(136deg, #4a3e20 0%, #312a18 46%, #45381c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -1px 0 rgba(253, 224, 71, 0.58),
+    0 18px 46px rgba(0, 0, 0, 0.68),
+    0 0 46px rgba(255, 248, 204, 0.44),
+    0 0 22px rgba(251, 191, 36, 0.36);
+}
+
+.rune-owned-celestia,
+.rune-owned-eternity {
+  background:
+    radial-gradient(circle at 14% 6%, rgba(255, 255, 255, 0.66) 0%, transparent 44%),
+    radial-gradient(circle at 88% 8%, rgba(255, 215, 0, 0.48) 0%, transparent 45%),
+    radial-gradient(circle at 50% 98%, rgba(254, 249, 195, 0.42) 0%, transparent 52%),
+    linear-gradient(132deg, #544522 0%, #362e19 44%, #4f4120 76%, #2f2818 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(255, 215, 0, 0.68),
+    0 20px 50px rgba(0, 0, 0, 0.7),
+    0 0 56px rgba(255, 249, 210, 0.52),
+    0 0 28px rgba(255, 215, 0, 0.44);
+}
+
+/* Sweeping light sheen for Rare / Legendary / Mythical cards */
+.rune-sheen::after {
+  content: '';
+  position: absolute;
+  inset: -40% -60%;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.08) 47%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0.08) 53%,
+    transparent 62%
+  );
+  transform: translateX(-60%) rotate(8deg);
+  animation: rune-card-sheen 6.5s ease-in-out infinite;
+}
+
+.rune-sheen-legendary::after {
+  background: linear-gradient(
+    112deg,
+    transparent 36%,
+    rgba(254, 243, 199, 0.14) 46%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgba(254, 215, 170, 0.16) 54%,
+    transparent 64%
+  );
+  animation: rune-card-sheen 4.4s ease-in-out infinite;
+}
+
+.rune-sheen-mythical::after {
+  background: linear-gradient(
+    112deg,
+    transparent 32%,
+    rgba(249, 168, 212, 0.22) 44%,
+    rgba(255, 255, 255, 0.42) 50%,
+    rgba(103, 232, 249, 0.24) 56%,
+    transparent 68%
+  );
+  animation: rune-card-sheen 3.4s ease-in-out infinite;
+}
+
+.rune-sheen-divinity::after {
+  background: linear-gradient(
+    112deg,
+    transparent 30%,
+    rgba(254, 240, 138, 0.24) 42%,
+    rgba(255, 255, 255, 0.62) 50%,
+    rgba(253, 224, 71, 0.28) 58%,
+    transparent 70%
+  );
+  animation: rune-card-sheen 2.9s ease-in-out infinite;
+}
+
+/* Soft breathing halo behind Mythical cards */
+.rune-aurora-pulse::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.18) 0%, transparent 40%),
+    radial-gradient(circle at 80% 80%, rgba(103, 232, 249, 0.2) 0%, transparent 42%);
+  animation: rune-aurora-breathe 4.2s ease-in-out infinite;
+}
+
+@keyframes rune-card-sheen {
+  0%,
+  18% {
+    transform: translateX(-65%) rotate(8deg);
+    opacity: 0;
+  }
+  32% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 1;
+  }
+  78%,
+  100% {
+    transform: translateX(65%) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+@keyframes rune-aurora-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes rune-sparkle-twinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+.animate-rune-sparkle {
+  animation: rune-sparkle-twinkle 2.6s ease-in-out infinite;
+}
+
+@keyframes rune-ring-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rune-ring-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes rune-reveal-pop {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-rune-ring-slow {
+  transform-origin: center;
+  animation: rune-ring-slow 38s linear infinite;
+}
+
+.animate-rune-ring-reverse {
+  transform-origin: center;
+  animation: rune-ring-reverse 26s linear infinite;
+}
+
+.animate-rune-reveal {
+  animation: rune-reveal-pop 340ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ===== Rotating Conic Energy Borders (Legendary & Mythical!) ===== */
+.rune-card-frame {
+  position: relative;
+  border-radius: 0.75rem;
+  padding: 1.5px;
+  overflow: hidden;
+}
+
+.rune-card-frame::before {
+  content: '';
+  position: absolute;
+  inset: -75%;
+  pointer-events: none;
+  z-index: 0;
+  animation: rune-ring-slow 5.5s linear infinite;
+}
+
+.rune-frame-ascension::before {
+  background: conic-gradient(
+    from 0deg,
+    rgba(251, 191, 36, 0.16) 0deg,
+    rgba(254, 240, 138, 0.96) 55deg,
+    rgba(245, 158, 11, 0.72) 105deg,
+    rgba(251, 191, 36, 0.16) 170deg,
+    rgba(254, 243, 199, 0.92) 235deg,
+    rgba(217, 119, 6, 0.65) 295deg,
+    rgba(251, 191, 36, 0.16) 360deg
+  );
+  animation-duration: 6s;
+}
+
+.rune-frame-primordial::before {
+  background: conic-gradient(
+    from 0deg,
+    rgba(251, 113, 133, 0.18) 0deg,
+    rgba(253, 224, 71, 0.95) 45deg,
+    rgba(249, 115, 22, 0.9) 100deg,
+    rgba(225, 29, 72, 0.35) 170deg,
+    rgba(251, 113, 133, 0.95) 240deg,
+    rgba(254, 215, 170, 0.85) 300deg,
+    rgba(251, 113, 133, 0.18) 360deg
+  );
+  animation-duration: 4.8s;
+}
+
+.rune-frame-transcendence::before {
+  background: conic-gradient(
+    from 0deg,
+    #f472b6 0deg,
+    #a78bfa 90deg,
+    #22d3ee 180deg,
+    #c084fc 270deg,
+    #f472b6 360deg
+  );
+  animation-duration: 4s;
+}
+
+.rune-frame-omnigenesis::before {
+  background: conic-gradient(
+    from 0deg,
+    #ffffff 0deg,
+    #fde68a 52deg,
+    #fb7185 112deg,
+    #c4b5fd 176deg,
+    #67e8f9 238deg,
+    #86efac 294deg,
+    #ffffff 360deg
+  );
+  animation-duration: 3.1s;
+}
+
+.rune-frame-divinity::before {
+  background: conic-gradient(
+    from 0deg,
+    #ffffff 0deg,
+    #fef08a 45deg,
+    #d4a017 105deg,
+    #fffdf5 170deg,
+    #ffd700 235deg,
+    #fef9c3 295deg,
+    #ffffff 360deg
+  );
+  animation-duration: 3.4s;
+}
+
+.rune-frame-eternity::before {
+  background: conic-gradient(
+    from 0deg,
+    #ffffff 0deg,
+    #ffd700 60deg,
+    #fffef7 120deg,
+    #f59e0b 180deg,
+    #ffffff 240deg,
+    #fde047 300deg,
+    #ffffff 360deg
+  );
+  animation-duration: 2.3s;
+}
+
+.rune-frame-sentiental::before {
+  background: conic-gradient(
+    from 0deg,
+    #450a0a 0deg,
+    #ef4444 48deg,
+    #fecaca 96deg,
+    #991b1b 152deg,
+    #ff2e4c 210deg,
+    #450a0a 262deg,
+    #f87171 312deg,
+    #450a0a 360deg
+  );
+  animation-duration: 2.1s;
+}
+
+.rune-owned-bloodspire,
+.rune-owned-hematarch,
+.rune-owned-scarlet_omen,
+.rune-owned-abyssal_clot,
+.rune-owned-crimson_sentient {
+  background:
+    radial-gradient(circle at 16% 10%, rgba(255, 70, 90, 0.42) 0%, transparent 48%),
+    radial-gradient(circle at 86% 14%, rgba(185, 28, 28, 0.36) 0%, transparent 50%),
+    radial-gradient(circle at 50% 96%, rgba(127, 29, 29, 0.46) 0%, transparent 54%),
+    linear-gradient(138deg, #3b0a12 0%, #24060b 46%, #140205 78%, #31070d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(254, 202, 202, 0.62),
+    inset 0 -1px 0 rgba(220, 38, 38, 0.56),
+    0 18px 44px rgba(0, 0, 0, 0.78),
+    0 0 38px rgba(220, 38, 38, 0.4),
+    0 0 16px rgba(255, 46, 76, 0.32);
+}
+
+.rune-owned-crimson_sentient {
+  background:
+    radial-gradient(circle at 14% 8%, rgba(255, 205, 211, 0.52) 0%, transparent 42%),
+    radial-gradient(circle at 86% 12%, rgba(255, 46, 76, 0.55) 0%, transparent 46%),
+    radial-gradient(circle at 50% 96%, rgba(153, 27, 27, 0.58) 0%, transparent 52%),
+    linear-gradient(134deg, #4f0916 0%, #220308 44%, #450612 76%, #170206 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 228, 230, 0.88),
+    inset 0 -1px 0 rgba(255, 46, 76, 0.75),
+    0 20px 52px rgba(0, 0, 0, 0.84),
+    0 0 54px rgba(255, 30, 66, 0.54),
+    0 0 26px rgba(220, 38, 38, 0.44);
+}
+
+/* ===== Secretency (Tier 5 Secret Runes): dark-black-grey glitch aesthetic ===== */
+@keyframes secretency-card-glitch {
+  0%, 84%, 100% { transform: translate(0, 0); filter: none; }
+  85% { transform: translate(-1.5px, 0.5px); filter: contrast(1.25); }
+  86% { transform: translate(1.5px, -0.5px); filter: contrast(1.4) brightness(1.12); }
+  87% { transform: translate(-1px, 0); filter: none; }
+  94% { transform: translate(1px, 0.5px); filter: brightness(0.86); }
+  95% { transform: translate(0, 0); filter: none; }
+}
+
+@keyframes secretency-scanline {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 36px; }
+}
+
+@keyframes secretency-text-glitch {
+  0%, 88%, 100% { text-shadow: 0 0 8px rgba(212, 212, 216, 0.45); transform: translateX(0); }
+  89% { text-shadow: -1.5px 0 rgba(244, 244, 245, 0.85), 1.5px 0 rgba(82, 82, 91, 0.9); transform: translateX(-0.8px); }
+  90% { text-shadow: 1.5px 0 rgba(228, 228, 231, 0.75), -1px 0 rgba(24, 24, 27, 0.95); transform: translateX(0.8px); }
+  91% { text-shadow: 0 0 10px rgba(255, 255, 255, 0.6); transform: translateX(0); }
+}
+
+@keyframes secretency-sigil-jitter {
+  0%, 80%, 100% { transform: translate(0, 0); opacity: 1; }
+  82% { transform: translate(-1px, 0.6px); opacity: 0.78; }
+  84% { transform: translate(1px, -0.6px); opacity: 1; }
+  86% { transform: translate(0, 0); opacity: 0.85; }
+}
+
+.secret-sigil-jitter {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: secretency-sigil-jitter 2.8s steps(2, end) infinite;
+}
+
+.rune-frame-secretency::before {
+  background: conic-gradient(
+    from 0deg,
+    #09090b 0deg,
+    #52525b 42deg,
+    #e4e4e7 88deg,
+    #18181b 136deg,
+    #71717a 196deg,
+    #000000 248deg,
+    #a1a1aa 308deg,
+    #09090b 360deg
+  );
+  animation-duration: 3.1s;
+}
+
+.rune-owned-null_cipher,
+.rune-owned-void_redact,
+.rune-owned-black_eclipse,
+.rune-owned-ash_seraph,
+.rune-owned-dead_pulse,
+.rune-owned-classified_zero {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    radial-gradient(circle at 18% 12%, rgba(161, 161, 170, 0.22) 0%, transparent 48%),
+    radial-gradient(circle at 84% 88%, rgba(63, 63, 70, 0.34) 0%, transparent 52%),
+    linear-gradient(142deg, #18181b 0%, #09090b 46%, #000000 78%, #27272a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(228, 228, 231, 0.42),
+    inset 0 -1px 0 rgba(82, 82, 91, 0.56),
+    0 18px 46px rgba(0, 0, 0, 0.92),
+    0 0 28px rgba(161, 161, 170, 0.22);
+  animation:
+    secretency-card-glitch 3.8s steps(2, end) infinite,
+    secretency-scanline 2.6s linear infinite;
+}
+
+.rune-locked-secretency {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(161, 161, 170, 0.035) 0px,
+      rgba(161, 161, 170, 0.035) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    linear-gradient(140deg, #09090b 0%, #050506 55%, #121215 100%);
+  border-color: rgba(113, 113, 122, 0.48) !important;
+  animation: secretency-card-glitch 5.5s steps(2, end) infinite;
+}
+
+.secretency-title-glitch {
+  animation: secretency-text-glitch 3.4s steps(2, end) infinite;
+}
+
+/* ===== Tier 5 Unique Mytosis Upgrade Cards ===== */
+@keyframes mu-t5-sheen {
+  0%, 100% {
+    transform: translateX(-145%) skewX(-22deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.72;
+  }
+  54% {
+    transform: translateX(165%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes mu-t5-ember-rise {
+  0% {
+    transform: translateY(10px) scale(0.75);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-90px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes mu-t5-streak-drift {
+  0% {
+    transform: translate3d(-24%, 0, 0);
+    opacity: 0.14;
+  }
+  50% {
+    opacity: 0.34;
+  }
+  100% {
+    transform: translate3d(24%, 0, 0);
+    opacity: 0.14;
+  }
+}
+
+@keyframes mu-t5-ecg-pulse {
+  0% {
+    stroke-dashoffset: 320;
+    opacity: 0.3;
+  }
+  35% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.8;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.25;
+  }
+}
+
+@keyframes mu-t5-core-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes mu-t5-border-breath {
+  0%, 100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
+@keyframes mu-t5-halo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mu-t5-radar-ping {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.78;
+  }
+  75%, 100% {
+    transform: scale(1.62);
+    opacity: 0;
+  }
+}
+
+@keyframes mu-t5-heart-beat {
+  0%, 100% {
+    transform: scale(0.88);
+    opacity: 0.22;
+  }
+  12% {
+    transform: scale(1.22);
+    opacity: 0.8;
+  }
+  24% {
+    transform: scale(0.95);
+    opacity: 0.35;
+  }
+  36% {
+    transform: scale(1.36);
+    opacity: 0.55;
+  }
+  65% {
+    transform: scale(0.9);
+    opacity: 0.12;
+  }
+}
+
+@keyframes mu-t5-wave-shimmer {
+  0%, 100% {
+    opacity: 0.78;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes mu-t5-bar-shimmer {
+  0% {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.7;
+  }
+  70% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateX(220%);
+    opacity: 0;
+  }
+}
+
+@keyframes mu-t5-ambient-breathe {
+  0%, 100% {
+    opacity: 0.22;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.52;
+    transform: scale(1.06);
+  }
+}
+
+/* 1) The Absolute Enchant — Blood-Alchemical Forged Relic */
+.mu-card-abs-enchant {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      rgba(220, 38, 38, 0.05) 0px,
+      rgba(220, 38, 38, 0.05) 1px,
+      transparent 1px,
+      transparent 11px
+    ),
+    radial-gradient(circle at 16% 14%, rgba(239, 68, 68, 0.36) 0%, transparent 48%),
+    radial-gradient(circle at 86% 86%, rgba(153, 27, 27, 0.4) 0%, transparent 56%),
+    linear-gradient(148deg, #2b060c 0%, #140307 52%, #1d0409 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(254, 202, 202, 0.26),
+    inset 0 -1px 0 rgba(127, 29, 29, 0.56);
+}
+.mu-card-abs-enchant::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(251, 113, 133, 0.07) 38%,
+    rgba(254, 226, 226, 0.2) 50%,
+    rgba(220, 38, 38, 0.12) 62%,
+    transparent 100%
+  );
+  animation: mu-t5-sheen 6.4s ease-in-out infinite;
+}
+.mu-card-abs-enchant.mu-card-active::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(251, 113, 133, 0.12) 38%,
+    rgba(254, 226, 226, 0.34) 50%,
+    rgba(220, 38, 38, 0.18) 62%,
+    transparent 100%
+  );
+  animation: mu-t5-sheen 3.8s ease-in-out infinite;
+}
+
+.mu-t5-blood-border {
+  background: linear-gradient(140deg, rgba(251, 113, 133, 0.55), transparent 36%, transparent 64%, rgba(220, 38, 38, 0.55));
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  padding: 1.5px;
+  animation: mu-t5-border-breath 3.2s ease-in-out infinite;
+}
+
+.mu-t5-forge-halo {
+  background: conic-gradient(
+    from 0deg,
+    rgba(251, 113, 133, 0.45),
+    rgba(127, 29, 29, 0.05),
+    rgba(254, 205, 211, 0.38),
+    rgba(127, 29, 29, 0.05),
+    rgba(251, 113, 133, 0.45)
+  );
+  animation: mu-t5-halo-spin 7.5s linear infinite;
+}
+
+.mu-t5-ruby-wave {
+  animation: mu-t5-wave-shimmer 2.1s ease-in-out infinite;
+}
+
+/* 2) Rolls Bulk — Kinetic Hyper-Multiplier Vault */
+.mu-card-rolls-bulk {
+  background:
+    radial-gradient(circle at 18% 14%, rgba(56, 189, 248, 0.32) 0%, transparent 48%),
+    radial-gradient(circle at 88% 84%, rgba(14, 165, 233, 0.28) 0%, transparent 54%),
+    linear-gradient(148deg, #061d2f 0%, #040d18 52%, #07192d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(186, 230, 253, 0.3),
+    inset 0 -1px 0 rgba(12, 74, 110, 0.56);
+}
+.mu-card-rolls-bulk::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.08) 40%,
+    rgba(224, 242, 254, 0.22) 50%,
+    rgba(14, 165, 233, 0.12) 60%,
+    transparent 100%
+  );
+  animation: mu-t5-sheen 5.6s ease-in-out infinite 0.5s;
+}
+.mu-card-rolls-bulk.mu-card-active::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.14) 40%,
+    rgba(224, 242, 254, 0.36) 50%,
+    rgba(14, 165, 233, 0.2) 60%,
+    transparent 100%
+  );
+  animation: mu-t5-sheen 3.1s ease-in-out infinite 0.3s;
+}
+.mu-rolls-streaks {
+  background-image: repeating-linear-gradient(
+    -28deg,
+    transparent 0px,
+    transparent 13px,
+    rgba(125, 211, 252, 0.15) 13px,
+    rgba(125, 211, 252, 0.15) 14.5px
+  );
+  animation: mu-t5-streak-drift 4.2s ease-in-out infinite alternate;
+}
+
+.mu-t5-radar-ping {
+  animation: mu-t5-radar-ping 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.mu-t5-cell-wave {
+  animation: mu-t5-wave-shimmer 1.8s ease-in-out infinite;
+}
+
+/* 3) The Infirmary... — Sanctuary Clinic / Bio-Archive */
+.mu-card-infirmary {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    radial-gradient(circle at 82% 14%, rgba(244, 63, 94, 0.3) 0%, transparent 48%),
+    radial-gradient(circle at 18% 88%, rgba(226, 232, 240, 0.2) 0%, transparent 56%),
+    linear-gradient(150deg, #1b0b12 0%, #0d070a 54%, #181316 100%);
+  background-size: 18px 18px, 18px 18px, 100% 100%, 100% 100%, 100% 100%;
+  box-shadow:
+    inset 0 1px 0 rgba(248, 250, 252, 0.32),
+    inset 0 -1px 0 rgba(159, 18, 57, 0.48);
+}
+.mu-card-infirmary::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 241, 242, 0.08) 40%,
+    rgba(255, 255, 255, 0.2) 50%,
+    rgba(251, 113, 133, 0.12) 60%,
+    transparent 100%
+  );
+  animation: mu-t5-sheen 6.6s ease-in-out infinite 1s;
+}
+.mu-card-infirmary.mu-card-active::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 241, 242, 0.14) 40%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgba(251, 113, 133, 0.18) 60%,
+    transparent 100%
+  );
+  animation: mu-t5-sheen 4s ease-in-out infinite 0.7s;
+}
+
+.mu-t5-heart-ring {
+  animation: mu-t5-heart-beat 2.2s ease-in-out infinite;
+}
+
+.mu-t5-inf-breathe {
+  background: radial-gradient(circle at 75% 25%, rgba(244, 63, 94, 0.28) 0%, transparent 58%);
+  animation: mu-t5-ambient-breathe 3.6s ease-in-out infinite;
+}
+
+.mu-t5-bar-shimmer {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.65) 50%, transparent 100%);
+  animation: mu-t5-bar-shimmer 2.4s ease-in-out infinite;
+}
+
+.mu-t5-ember {
+  animation: mu-t5-ember-rise 3.4s ease-out infinite;
+}
+.mu-t5-ecg-line {
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  animation: mu-t5-ecg-pulse 2.4s ease-in-out infinite;
+}
+.mu-t5-core-pulse {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: mu-t5-core-pulse 2.2s ease-in-out infinite;
+}
+
+/* ===== Shining Diamond (The Rune Master) & Emerald (The Rune Lottery) Upgrade Cards ===== */
+.rune-upgrade-diamond {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(186, 230, 253, 0.62);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.24) 0%, transparent 48%),
+    radial-gradient(circle at 88% 92%, rgba(125, 211, 252, 0.2) 0%, transparent 52%),
+    linear-gradient(142deg, #1b2838 0%, #0f1722 48%, #1e2d3f 78%, #0c121b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.56),
+    inset 0 -1px 0 rgba(125, 211, 252, 0.26),
+    0 10px 26px rgba(0, 0, 0, 0.55),
+    0 0 22px rgba(186, 230, 253, 0.18);
+}
+
+.rune-upgrade-diamond::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 30% 50%, rgba(224, 242, 254, 0.14) 0%, transparent 55%),
+    radial-gradient(circle at 75% 20%, rgba(255, 255, 255, 0.12) 0%, transparent 45%);
+  animation: rune-shady-pulse 4.6s ease-in-out infinite;
+}
+
+.rune-upgrade-diamond::after {
+  content: '';
+  position: absolute;
+  inset: -40% -70%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 34%,
+    rgba(12, 18, 28, 0.42) 41%,
+    rgba(186, 230, 253, 0.24) 47%,
+    rgba(255, 255, 255, 0.52) 50%,
+    rgba(186, 230, 253, 0.22) 53%,
+    rgba(12, 18, 28, 0.4) 59%,
+    transparent 66%
+  );
+  transform: translateX(-65%) rotate(8deg);
+  animation: rune-shady-sweep 4.2s ease-in-out infinite;
+}
+
+.rune-upgrade-emerald {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(52, 211, 153, 0.62);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(167, 243, 208, 0.24) 0%, transparent 48%),
+    radial-gradient(circle at 88% 92%, rgba(16, 185, 129, 0.24) 0%, transparent 54%),
+    linear-gradient(142deg, #0d2b22 0%, #071913 48%, #0e3326 78%, #06140f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(209, 250, 229, 0.5),
+    inset 0 -1px 0 rgba(16, 185, 129, 0.3),
+    0 10px 26px rgba(0, 0, 0, 0.55),
+    0 0 22px rgba(16, 185, 129, 0.2);
+}
+
+.rune-upgrade-emerald::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 30% 50%, rgba(110, 231, 183, 0.14) 0%, transparent 55%),
+    radial-gradient(circle at 76% 24%, rgba(236, 253, 245, 0.1) 0%, transparent 45%);
+  animation: rune-shady-pulse 4.8s 0.7s ease-in-out infinite;
+}
+
+.rune-upgrade-emerald::after {
+  content: '';
+  position: absolute;
+  inset: -40% -70%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 34%,
+    rgba(2, 18, 12, 0.48) 41%,
+    rgba(52, 211, 153, 0.24) 47%,
+    rgba(236, 253, 245, 0.44) 50%,
+    rgba(16, 185, 129, 0.26) 53%,
+    rgba(2, 18, 12, 0.42) 59%,
+    transparent 66%
+  );
+  transform: translateX(-65%) rotate(8deg);
+  animation: rune-shady-sweep 4.6s 1.1s ease-in-out infinite;
+}
+
+/* ===== Stony Grey & Sparky Coal (The Rune Forger) ===== */
+.rune-upgrade-forger {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(156, 163, 175, 0.56);
+  background:
+    radial-gradient(circle at 18% 92%, rgba(234, 88, 12, 0.24) 0%, transparent 46%),
+    radial-gradient(circle at 82% 86%, rgba(249, 115, 22, 0.18) 0%, transparent 44%),
+    radial-gradient(circle at 50% 10%, rgba(168, 162, 158, 0.16) 0%, transparent 52%),
+    linear-gradient(148deg, #2f3134 0%, #1d1f22 46%, #2a2827 78%, #161515 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(231, 229, 228, 0.28),
+    inset 0 -1px 0 rgba(234, 88, 12, 0.28),
+    0 10px 26px rgba(0, 0, 0, 0.56),
+    0 0 20px rgba(234, 88, 12, 0.14);
+}
+
+.rune-upgrade-forger::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 24% 88%, rgba(251, 146, 60, 0.22) 0%, transparent 38%),
+    radial-gradient(circle at 68% 92%, rgba(239, 68, 68, 0.18) 0%, transparent 34%),
+    radial-gradient(circle at 52% 72%, rgba(245, 158, 11, 0.14) 0%, transparent 42%);
+  animation: rune-coal-glow 2.8s ease-in-out infinite;
+}
+
+.rune-upgrade-forger::after {
+  content: '';
+  position: absolute;
+  inset: -40% -70%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 36%,
+    rgba(28, 25, 23, 0.48) 42%,
+    rgba(249, 115, 22, 0.18) 47.5%,
+    rgba(254, 215, 170, 0.34) 50%,
+    rgba(234, 88, 12, 0.2) 52.5%,
+    rgba(28, 25, 23, 0.42) 58%,
+    transparent 64%
+  );
+  transform: translateX(-65%) rotate(8deg);
+  animation: rune-shady-sweep 4.4s 0.4s ease-in-out infinite;
+}
+
+@keyframes rune-coal-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  42% {
+    opacity: 0.95;
+  }
+  65% {
+    opacity: 0.62;
+  }
+  82% {
+    opacity: 1;
+  }
+}
+
+@keyframes rune-coal-spark {
+  0% {
+    transform: translate(0, 4px) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(var(--spark-x, 8px), -34px) scale(0.25);
+    opacity: 0;
+  }
+}
+
+.rune-coal-spark {
+  position: absolute;
+  bottom: 4px;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: rune-coal-spark 2.1s ease-out infinite;
+}
+
+/* ===== Warm Cream Cell-Like One-Time Card (Singlecells no longer manual!) ===== */
+.rune-upgrade-cream-cell {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(245, 229, 196, 0.56);
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255, 248, 225, 0.28) 0%, transparent 46%),
+    radial-gradient(circle at 84% 82%, rgba(226, 200, 152, 0.24) 0%, transparent 50%),
+    radial-gradient(circle at 52% 54%, rgba(253, 238, 204, 0.1) 0%, transparent 60%),
+    linear-gradient(146deg, #3a3225 0%, #211c14 52%, #31281d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 235, 0.42),
+    inset 0 -1px 0 rgba(217, 190, 142, 0.24),
+    0 9px 22px rgba(0, 0, 0, 0.48),
+    0 0 18px rgba(245, 229, 196, 0.12);
+}
+
+/* ===== Slate-Moss One-Time Card (The Autotree) ===== */
+.rune-upgrade-autotree {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(134, 239, 172, 0.4);
+  background:
+    radial-gradient(circle at 14% 12%, rgba(74, 222, 128, 0.14) 0%, transparent 50%),
+    radial-gradient(circle at 86% 90%, rgba(22, 163, 74, 0.14) 0%, transparent 52%),
+    linear-gradient(145deg, #16221b 0%, #0e1612 56%, #141f18 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(187, 247, 208, 0.2),
+    0 8px 20px rgba(0, 0, 0, 0.46);
+}
+
+@keyframes rune-shady-sweep {
+  0%,
+  16% {
+    transform: translateX(-68%) rotate(8deg);
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 1;
+  }
+  78%,
+  100% {
+    transform: translateX(68%) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+@keyframes rune-shady-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Flowing liquid aurora background for Mythical runes */
+.rune-aurora-flow {
+  background-size: 240% 240% !important;
+  animation: rune-aurora-shift 7s ease-in-out infinite;
+}
+
+@keyframes rune-aurora-shift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Shimmering flowing gradient titles */
+.animate-rune-text-shimmer {
+  background-size: 260% 100%;
+  animation: rune-text-flow 3.8s linear infinite;
+}
+
+@keyframes rune-text-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 260% 50%;
+  }
+}
+
+/* Floating ambient motes / embers / spores / star-dust inside unlocked rune cards */
+.animate-rune-mote-rise {
+  animation: rune-mote-rise 4.4s ease-in-out infinite;
+}
+
+@keyframes rune-mote-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) translateX(0px) scale(0.5);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  55% {
+    transform: translateY(-10px) translateX(4px) scale(1);
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-42px) translateX(-3px) scale(0.4);
+  }
+}
+
+/* 4-point celestial star burst twinkle */
+.animate-rune-star-pop {
+  animation: rune-star-pop 2.4s ease-in-out infinite;
+}
+
+@keyframes rune-star-pop {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.6) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25) rotate(45deg);
+  }
+}
+
+/* Expanding shockwave rings on Altar rune reveal */
+.animate-rune-shockwave {
+  animation: rune-shockwave-expand 820ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-rune-shockwave-delayed {
+  animation: rune-shockwave-expand 1050ms 120ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes rune-shockwave-expand {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.68);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.95);
+  }
+}
+
+.animate-altar-halo {
+  animation: rune-ring-slow 9s linear infinite;
+}
+
+/* Subtle breathing float for Rare/Legendary/Mythical sigil medallions */
+.animate-medallion-float {
+  animation: rune-medallion-float 3.4s ease-in-out infinite;
+}
+
+@keyframes rune-medallion-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+/* ===== Bespoke Internal SVG Sigil Animations ===== */
+.sigil-spin-slow,
+.sigil-spin-medium,
+.sigil-spin-reverse,
+.sigil-spin-reverse-fast,
+.sigil-spin-slow-gentle,
+.sigil-breathe,
+.sigil-pulse-core,
+.sigil-sway,
+.sigil-float-y,
+.sigil-ascend,
+.sigil-eye-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sigil-spin-slow {
+  animation: rune-ring-slow 14s linear infinite;
+}
+.sigil-spin-slow-gentle {
+  animation: rune-ring-slow 22s linear infinite;
+}
+.sigil-spin-medium {
+  animation: rune-ring-slow 7.5s linear infinite;
+}
+.sigil-spin-reverse {
+  animation: rune-ring-reverse 11s linear infinite;
+}
+.sigil-spin-reverse-fast {
+  animation: rune-ring-reverse 6.5s linear infinite;
+}
+.sigil-breathe {
+  animation: sigil-breathe-kf 3.2s ease-in-out infinite;
+}
+.sigil-pulse-core {
+  animation: sigil-pulse-kf 2s ease-in-out infinite;
+}
+.sigil-sway {
+  animation: sigil-sway-kf 4.2s ease-in-out infinite;
+}
+.sigil-float-y {
+  animation: sigil-float-kf 2.6s ease-in-out infinite;
+}
+.sigil-ascend {
+  animation: sigil-ascend-kf 2.1s ease-in-out infinite;
+}
+.sigil-eye-breathe {
+  animation: sigil-eye-kf 4.8s ease-in-out infinite;
+}
+
+@keyframes sigil-breathe-kf {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.88;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes sigil-pulse-kf {
+  0%,
+  100% {
+    transform: scale(0.86);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 1;
+  }
+}
+
+@keyframes sigil-sway-kf {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes sigil-float-kf {
+  0%,
+  100% {
+    transform: translateY(1.8px);
+  }
+  50% {
+    transform: translateY(-2.2px);
+  }
+}
+
+@keyframes sigil-ascend-kf {
+  0% {
+    opacity: 0.3;
+    transform: translateY(2.6px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-1.8px);
+  }
+  100% {
+    opacity: 0.25;
+    transform: translateY(-3.6px);
+  }
+}
+
+@keyframes sigil-eye-kf {
+  0%,
+  42%,
+  58%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rune-ring-slow,
+  .animate-rune-ring-reverse,
+  .animate-rune-reveal,
+  .animate-rune-sparkle,
+  .animate-rune-text-shimmer,
+  .animate-rune-mote-rise,
+  .animate-rune-star-pop,
+  .animate-rune-shockwave,
+  .animate-rune-shockwave-delayed,
+  .animate-altar-halo,
+  .animate-medallion-float,
+  .rune-card-frame::before,
+  .rune-aurora-flow,
+  .rune-sheen::after,
+  .rune-aurora-pulse::before,
+  .rune-upgrade-diamond::before,
+  .rune-upgrade-diamond::after,
+  .rune-upgrade-emerald::before,
+  .rune-upgrade-emerald::after,
+  .rune-upgrade-forger::before,
+  .rune-upgrade-forger::after,
+  .rune-coal-spark,
+  .sigil-spin-slow,
+  .sigil-spin-medium,
+  .sigil-spin-reverse,
+  .sigil-spin-reverse-fast,
+  .sigil-spin-slow-gentle,
+  .sigil-breathe,
+  .sigil-pulse-core,
+  .sigil-sway,
+  .sigil-float-y,
+  .sigil-ascend,
+  .sigil-eye-breathe {
+    animation: none;
+  }
+  .rune-sheen::after,
+  .rune-upgrade-diamond::after,
+  .rune-upgrade-emerald::after,
+  .rune-upgrade-forger::after,
+  .rune-coal-spark,
+  .animate-rune-shockwave,
+  .animate-rune-shockwave-delayed {
+    opacity: 0;
+  }
+}
+
+:root[data-graphics="low"] .mytosis-stone-panel,
+:root[data-graphics="low"] .rune-altar-stone,
+:root[data-graphics="low"] .rune-tablet-card,
+:root[data-graphics="low"] .rune-tablet-card-owned {
+  box-shadow: none !important;
+}
+
+:root[data-graphics="low"] .animate-rune-ring-slow,
+:root[data-graphics="low"] .animate-rune-ring-reverse,
+:root[data-graphics="low"] .animate-rune-reveal,
+:root[data-graphics="low"] .animate-rune-sparkle,
+:root[data-graphics="low"] .animate-rune-text-shimmer,
+:root[data-graphics="low"] .animate-rune-mote-rise,
+:root[data-graphics="low"] .animate-rune-star-pop,
+:root[data-graphics="low"] .animate-rune-shockwave,
+:root[data-graphics="low"] .animate-rune-shockwave-delayed,
+:root[data-graphics="low"] .animate-altar-halo,
+:root[data-graphics="low"] .animate-medallion-float,
+:root[data-graphics="low"] .rune-card-frame::before,
+:root[data-graphics="low"] .rune-aurora-flow,
+:root[data-graphics="low"] .rune-sheen::after,
+:root[data-graphics="low"] .rune-aurora-pulse::before,
+:root[data-graphics="low"] .rune-upgrade-diamond::before,
+:root[data-graphics="low"] .rune-upgrade-diamond::after,
+:root[data-graphics="low"] .rune-upgrade-emerald::before,
+:root[data-graphics="low"] .rune-upgrade-emerald::after,
+:root[data-graphics="low"] .rune-upgrade-forger::before,
+:root[data-graphics="low"] .rune-upgrade-forger::after,
+:root[data-graphics="low"] .rune-coal-spark,
+:root[data-graphics="low"] .sigil-spin-slow,
+:root[data-graphics="low"] .sigil-spin-medium,
+:root[data-graphics="low"] .sigil-spin-reverse,
+:root[data-graphics="low"] .sigil-spin-reverse-fast,
+:root[data-graphics="low"] .sigil-spin-slow-gentle,
+:root[data-graphics="low"] .sigil-breathe,
+:root[data-graphics="low"] .sigil-pulse-core,
+:root[data-graphics="low"] .sigil-sway,
+:root[data-graphics="low"] .sigil-float-y,
+:root[data-graphics="low"] .sigil-ascend,
+:root[data-graphics="low"] .sigil-eye-breathe {
+  animation: none !important;
+}
+
+:root[data-graphics="low"] .rune-sheen::after,
+:root[data-graphics="low"] .rune-upgrade-diamond::after,
+:root[data-graphics="low"] .rune-upgrade-emerald::after,
+:root[data-graphics="low"] .rune-upgrade-forger::after,
+:root[data-graphics="low"] .rune-coal-spark,
+:root[data-graphics="low"] .animate-rune-mote-rise,
+:root[data-graphics="low"] .animate-rune-shockwave,
+:root[data-graphics="low"] .animate-rune-shockwave-delayed {
+  display: none !important;
+}
+
+/* ===== Tier 10 Crystal Sapphire-Teal Cards ===== */
+.tier10-card-unlocked {
+  border-color: rgba(56, 189, 248, 0.5);
+  background: linear-gradient(
+    145deg,
+    rgba(7, 36, 54, 0.72) 0%,
+    rgba(6, 18, 28, 0.94) 55%,
+    rgba(9, 44, 52, 0.78) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(186, 230, 253, 0.24),
+    0 10px 24px rgba(0, 0, 0, 0.45),
+    0 0 22px rgba(14, 165, 233, 0.14);
+}
+
+.tier10-card-unlocked:hover {
+  border-color: rgba(125, 211, 252, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.34),
+    0 14px 30px rgba(0, 0, 0, 0.52),
+    0 0 28px rgba(34, 211, 238, 0.24);
+}
+
+.tier10-card-locked {
+  border-color: rgba(56, 189, 248, 0.18);
+  background: linear-gradient(
+    155deg,
+    rgba(8, 17, 26, 0.92) 0%,
+    rgba(6, 12, 20, 0.94) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.06);
+}
+
+.tier10-card-locked:hover {
+  border-color: rgba(56, 189, 248, 0.36);
+  background: linear-gradient(
+    155deg,
+    rgba(10, 22, 34, 0.95) 0%,
+    rgba(7, 15, 25, 0.95) 100%
+  );
+}
+
+/* ===== Tier 11 Sovereign Diamond-Gold-Gem Crown Showcase ===== */
+.tier11-crown-frame {
+  position: relative;
+  border-radius: 1.15rem;
+  padding: 2.5px;
+  overflow: hidden;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.78),
+    0 0 42px rgba(250, 204, 21, 0.28),
+    0 0 70px rgba(103, 232, 249, 0.18),
+    0 0 96px rgba(244, 63, 94, 0.12);
+}
+
+.tier11-crown-frame-locked {
+  position: relative;
+  border-radius: 1.15rem;
+  padding: 2px;
+  overflow: hidden;
+  box-shadow:
+    0 20px 54px rgba(0, 0, 0, 0.75),
+    0 0 34px rgba(250, 204, 21, 0.16),
+    0 0 58px rgba(56, 189, 248, 0.12);
+}
+
+.tier11-crown-frame::before,
+.tier11-crown-frame-locked::before {
+  content: '';
+  position: absolute;
+  inset: -85%;
+  pointer-events: none;
+  z-index: 0;
+  animation: rune-ring-slow 5.2s linear infinite;
+}
+
+.tier11-crown-frame::before {
+  background: conic-gradient(
+    from 0deg,
+    #fffbeb 0deg,
+    #fbbf24 38deg,
+    #f59e0b 70deg,
+    #f43f5e 118deg,
+    #e879f9 162deg,
+    #67e8f9 210deg,
+    #ffffff 245deg,
+    #34d399 288deg,
+    #fde047 328deg,
+    #fffbeb 360deg
+  );
+  animation-duration: 4.2s;
+}
+
+.tier11-crown-frame-locked::before {
+  background: conic-gradient(
+    from 0deg,
+    rgba(254, 243, 199, 0.48) 0deg,
+    rgba(251, 191, 36, 0.62) 55deg,
+    rgba(56, 189, 248, 0.45) 125deg,
+    rgba(192, 132, 252, 0.32) 195deg,
+    rgba(52, 211, 153, 0.38) 255deg,
+    rgba(251, 113, 133, 0.35) 310deg,
+    rgba(254, 243, 199, 0.48) 360deg
+  );
+  animation-duration: 8.5s;
+}
+
+.tier11-crown-card {
+  position: relative;
+  border-radius: calc(1.15rem - 2.5px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 0%, rgba(253, 224, 71, 0.32) 0%, transparent 65%),
+    radial-gradient(ellipse 46% 52% at 12% 100%, rgba(103, 232, 249, 0.22) 0%, transparent 65%),
+    radial-gradient(ellipse 48% 50% at 88% 92%, rgba(244, 63, 94, 0.2) 0%, transparent 64%),
+    radial-gradient(ellipse 44% 48% at 82% 16%, rgba(52, 211, 153, 0.16) 0%, transparent 60%),
+    linear-gradient(135deg, #1b1204 0%, #0b0e18 42%, #190916 74%, #0f160c 100%);
+  background-size: 180% 180%;
+  animation: tier11-aurora-drift 9s ease-in-out infinite;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(251, 191, 36, 0.28);
+}
+
+.tier11-crown-card-locked {
+  position: relative;
+  border-radius: calc(1.15rem - 2px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 64% 55% at 50% 0%, rgba(251, 191, 36, 0.17) 0%, transparent 66%),
+    radial-gradient(ellipse 42% 48% at 14% 96%, rgba(56, 189, 248, 0.13) 0%, transparent 66%),
+    radial-gradient(ellipse 40% 48% at 86% 90%, rgba(244, 63, 94, 0.11) 0%, transparent 64%),
+    linear-gradient(138deg, #140f08 0%, #080b14 48%, #120912 100%);
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.22);
+}
+
+@keyframes tier11-aurora-drift {
+  0%,
+  100% {
+    background-position: 0% 40%;
+  }
+  50% {
+    background-position: 100% 60%;
+  }
+}
+
+.tier11-crown-sheen::after {
+  content: '';
+  position: absolute;
+  inset: -20% -60%;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.04) 44%,
+    rgba(254, 249, 195, 0.28) 49%,
+    rgba(255, 255, 255, 0.42) 51%,
+    rgba(165, 243, 252, 0.2) 53.5%,
+    transparent 64%
+  );
+  transform: translateX(-60%);
+  animation: tier11-foil-sweep 5.4s cubic-bezier(0.35, 0.05, 0.2, 1) infinite;
+}
+
+@keyframes tier11-foil-sweep {
+  0% {
+    transform: translateX(-75%);
+  }
+  55%,
+  100% {
+    transform: translateX(75%);
+  }
+}
+
+.tier11-title-shimmer {
+  background: linear-gradient(
+    90deg,
+    #fffbeb 0%,
+    #fde047 18%,
+    #f59e0b 32%,
+    #ffffff 48%,
+    #bae6fd 62%,
+    #fbcfe8 76%,
+    #fde047 90%,
+    #fffbeb 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rune-text-flow 4.4s linear infinite;
+  filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.42));
+}
+
+.tier11-title-locked {
+  background: linear-gradient(
+    90deg,
+    #fef3c7 0%,
+    #f59e0b 35%,
+    #e0f2fe 58%,
+    #fbbf24 85%,
+    #fef3c7 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rune-text-flow 7.5s linear infinite;
+}
+
+.tier11-ray-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rune-ring-slow 24s linear infinite;
+}
+
+.tier11-ray-spin-reverse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rune-ring-reverse 32s linear infinite;
+}
+
+.tier11-crown-float {
+  animation: tier11-float-kf 3.8s ease-in-out infinite;
+}
+
+@keyframes tier11-float-kf {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.tier11-gem-glint {
+  animation: tier11-glint-kf 2.6s ease-in-out infinite;
+}
+
+@keyframes tier11-glint-kf {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.55) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25) rotate(45deg);
+  }
+}
+
+.tier11-diamond-rise {
+  animation: tier11-rise-kf 5.2s ease-in-out infinite;
+}
+
+@keyframes tier11-rise-kf {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) rotate(45deg) scale(0.55);
+  }
+  20% {
+    opacity: 0.92;
+  }
+  60% {
+    opacity: 0.78;
+    transform: translateY(-18px) rotate(90deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-58px) rotate(135deg) scale(0.35);
+  }
+}
+
+.tier11-toast-glow {
+  border-color: rgba(253, 224, 71, 0.85);
+  background: linear-gradient(
+    135deg,
+    rgba(28, 18, 4, 0.96) 0%,
+    rgba(11, 14, 28, 0.96) 52%,
+    rgba(28, 9, 22, 0.96) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 20px 50px rgba(0, 0, 0, 0.88),
+    0 0 34px rgba(251, 191, 36, 0.45),
+    0 0 56px rgba(103, 232, 249, 0.24);
+}
+
+/* ===== Tier 11 Radiant Golden-White Divinity Cards ===== */
+.tier11-card-unlocked {
+  border-color: rgba(253, 224, 71, 0.62);
+  background: linear-gradient(
+    142deg,
+    rgba(66, 42, 8, 0.78) 0%,
+    rgba(22, 16, 10, 0.95) 52%,
+    rgba(62, 34, 48, 0.74) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 251, 235, 0.42),
+    0 10px 26px rgba(0, 0, 0, 0.52),
+    0 0 24px rgba(253, 224, 71, 0.22);
+}
+
+.tier11-card-unlocked:hover {
+  border-color: rgba(255, 251, 235, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.56),
+    0 14px 32px rgba(0, 0, 0, 0.58),
+    0 0 32px rgba(253, 224, 71, 0.34);
+}
+
+.tier11-card-locked {
+  border-color: rgba(253, 224, 71, 0.22);
+  background: linear-gradient(
+    152deg,
+    rgba(24, 17, 10, 0.92) 0%,
+    rgba(13, 10, 10, 0.94) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.08);
+}
+
+.tier11-card-locked:hover {
+  border-color: rgba(253, 224, 71, 0.42);
+}
+
+/* ===== Tier 12 Blood-Crimson Sovereign Crown Showcase ===== */
+.tier12-crown-frame {
+  position: relative;
+  border-radius: 1.2rem;
+  padding: 2.5px;
+  overflow: hidden;
+  box-shadow:
+    0 26px 72px rgba(0, 0, 0, 0.9),
+    0 0 48px rgba(159, 18, 57, 0.52),
+    0 0 78px rgba(220, 38, 38, 0.34),
+    0 0 105px rgba(251, 191, 36, 0.2);
+}
+
+.tier12-crown-frame-locked {
+  position: relative;
+  border-radius: 1.2rem;
+  padding: 2px;
+  overflow: hidden;
+  box-shadow:
+    0 22px 58px rgba(0, 0, 0, 0.86),
+    0 0 38px rgba(136, 19, 55, 0.34),
+    0 0 64px rgba(190, 18, 60, 0.2);
+}
+
+.tier12-crown-frame::before,
+.tier12-crown-frame-locked::before {
+  content: '';
+  position: absolute;
+  inset: -85%;
+  pointer-events: none;
+  z-index: 0;
+  animation: rune-ring-slow 4.8s linear infinite;
+}
+
+.tier12-crown-frame::before {
+  background: conic-gradient(
+    from 0deg,
+    #450a0a 0deg,
+    #dc2626 36deg,
+    #fbbf24 72deg,
+    #ffffff 106deg,
+    #be123c 148deg,
+    #581c87 188deg,
+    #f43f5e 228deg,
+    #fde047 268deg,
+    #7f1d1d 314deg,
+    #450a0a 360deg
+  );
+  animation-duration: 3.8s;
+}
+
+.tier12-crown-frame-locked::before {
+  background: conic-gradient(
+    from 0deg,
+    rgba(69, 10, 10, 0.72) 0deg,
+    rgba(190, 18, 60, 0.78) 54deg,
+    rgba(251, 191, 36, 0.54) 118deg,
+    rgba(126, 34, 206, 0.44) 186deg,
+    rgba(225, 29, 72, 0.65) 254deg,
+    rgba(255, 241, 242, 0.4) 308deg,
+    rgba(69, 10, 10, 0.72) 360deg
+  );
+  animation-duration: 7.4s;
+}
+
+.tier12-crown-card {
+  position: relative;
+  border-radius: calc(1.2rem - 2.5px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 0%, rgba(190, 18, 60, 0.42) 0%, transparent 66%),
+    radial-gradient(ellipse 52% 54% at 10% 100%, rgba(127, 29, 29, 0.48) 0%, transparent 66%),
+    radial-gradient(ellipse 46% 52% at 90% 92%, rgba(88, 28, 135, 0.34) 0%, transparent 64%),
+    radial-gradient(ellipse 40% 42% at 84% 14%, rgba(251, 191, 36, 0.24) 0%, transparent 58%),
+    linear-gradient(138deg, #240308 0%, #0d0205 42%, #32050d 72%, #11030b 100%);
+  background-size: 185% 185%;
+  animation: tier11-aurora-drift 8.2s ease-in-out infinite;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 228, 230, 0.48),
+    inset 0 -1px 0 rgba(220, 38, 38, 0.42);
+}
+
+.tier12-crown-card-locked {
+  position: relative;
+  border-radius: calc(1.2rem - 2px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 0%, rgba(136, 19, 55, 0.28) 0%, transparent 66%),
+    radial-gradient(ellipse 46% 50% at 12% 96%, rgba(127, 29, 29, 0.26) 0%, transparent 66%),
+    radial-gradient(ellipse 42% 48% at 88% 90%, rgba(88, 28, 135, 0.2) 0%, transparent 64%),
+    linear-gradient(140deg, #1a0307 0%, #090204 48%, #1d0409 100%);
+  box-shadow: inset 0 1px 0 rgba(251, 113, 133, 0.24);
+}
+
+.tier12-crown-sheen::after {
+  content: '';
+  position: absolute;
+  inset: -20% -60%;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 33%,
+    rgba(127, 29, 29, 0.16) 42%,
+    rgba(244, 63, 94, 0.34) 48%,
+    rgba(255, 241, 242, 0.48) 50.5%,
+    rgba(253, 224, 71, 0.26) 53%,
+    transparent 64%
+  );
+  transform: translateX(-60%);
+  animation: tier11-foil-sweep 4.6s cubic-bezier(0.35, 0.05, 0.2, 1) infinite;
+}
+
+.tier12-title-shimmer {
+  background: linear-gradient(
+    90deg,
+    #fff1f2 0%,
+    #fb7185 18%,
+    #dc2626 34%,
+    #fde047 52%,
+    #ffffff 66%,
+    #c084fc 80%,
+    #f43f5e 92%,
+    #fff1f2 100%
+  );
+  background-size: 270% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rune-text-flow 3.9s linear infinite;
+  filter: drop-shadow(0 0 16px rgba(220, 38, 38, 0.56));
+}
+
+.tier12-title-locked {
+  background: linear-gradient(
+    90deg,
+    #ffe4e6 0%,
+    #e11d48 34%,
+    #fde68a 60%,
+    #9f1239 86%,
+    #ffe4e6 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rune-text-flow 6.8s linear infinite;
+}
+
+.tier12-toast-glow {
+  border-color: rgba(244, 63, 94, 0.85);
+  background: linear-gradient(
+    135deg,
+    rgba(38, 4, 12, 0.96) 0%,
+    rgba(14, 3, 8, 0.96) 50%,
+    rgba(42, 6, 22, 0.96) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 228, 230, 0.45),
+    0 22px 54px rgba(0, 0, 0, 0.92),
+    0 0 38px rgba(220, 38, 38, 0.52),
+    0 0 60px rgba(251, 191, 36, 0.24);
+}
+
+/* ===== TIER 12 ENCHANTED RUNES (Prismatic Amethyst-Magenta) ===== */
+.tier12-enchant-title {
+  background: linear-gradient(
+    90deg,
+    #fdf4ff 0%,
+    #e879f9 30%,
+    #c084fc 56%,
+    #f9a8d4 80%,
+    #fdf4ff 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rune-text-flow 5.4s linear infinite;
+}
+
+.tier12-enchant-card-unlocked {
+  border-color: rgba(232, 121, 249, 0.56);
+  background:
+    radial-gradient(ellipse 80% 60% at 15% 0%, rgba(192, 132, 252, 0.22) 0%, transparent 65%),
+    linear-gradient(145deg, rgba(46, 16, 68, 0.56) 0%, rgba(13, 6, 22, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(250, 232, 255, 0.24),
+    0 8px 24px rgba(168, 85, 247, 0.18);
+}
+
+.tier12-enchant-card-unlocked:hover {
+  border-color: rgba(240, 171, 252, 0.8);
+  box-shadow:
+    inset 0 1px 0 rgba(250, 232, 255, 0.32),
+    0 10px 28px rgba(232, 121, 249, 0.26);
+}
+
+.tier12-enchant-card-locked {
+  border-color: rgba(192, 132, 252, 0.2);
+  background: rgba(14, 8, 22, 0.92);
+  box-shadow: inset 0 1px 0 rgba(232, 121, 249, 0.06);
+}
+
+.tier12-enchant-card-locked:hover {
+  border-color: rgba(232, 121, 249, 0.42);
+  background: rgba(20, 11, 32, 0.95);
+}
+
+.tier12-enchant-toast-glow {
+  border-color: rgba(232, 121, 249, 0.72);
+  background: linear-gradient(
+    135deg,
+    rgba(32, 10, 48, 0.96) 0%,
+    rgba(12, 6, 20, 0.96) 55%,
+    rgba(38, 12, 42, 0.96) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(250, 232, 255, 0.32),
+    0 20px 48px rgba(0, 0, 0, 0.9),
+    0 0 32px rgba(232, 121, 249, 0.38);
+}
+
+/* ===== TIER 13 DARKMATTER GOLD & BLOOD SOVEREIGN FINALE ===== */
+.tier13-crown-frame {
+  position: relative;
+  border-radius: 1.2rem;
+  padding: 2.5px;
+  overflow: hidden;
+  box-shadow:
+    0 28px 78px rgba(0, 0, 0, 0.94),
+    0 0 54px rgba(217, 155, 38, 0.48),
+    0 0 86px rgba(159, 18, 57, 0.34),
+    0 0 112px rgba(88, 28, 135, 0.24);
+}
+
+.tier13-crown-frame-locked {
+  position: relative;
+  border-radius: 1.2rem;
+  padding: 2px;
+  overflow: hidden;
+  box-shadow:
+    0 24px 62px rgba(0, 0, 0, 0.9),
+    0 0 42px rgba(180, 125, 24, 0.3),
+    0 0 68px rgba(136, 19, 55, 0.22);
+}
+
+.tier13-crown-frame::before,
+.tier13-crown-frame-locked::before {
+  content: '';
+  position: absolute;
+  inset: -85%;
+  pointer-events: none;
+  z-index: 0;
+  animation: rune-ring-slow 4.4s linear infinite;
+}
+
+.tier13-crown-frame::before {
+  background: conic-gradient(
+    from 0deg,
+    #09050e 0deg,
+    #d4a017 32deg,
+    #fef08a 64deg,
+    #120816 102deg,
+    #dc2626 144deg,
+    #581c87 188deg,
+    #fde047 232deg,
+    #fffbeb 264deg,
+    #7f1d1d 310deg,
+    #09050e 360deg
+  );
+  animation-duration: 3.9s;
+}
+
+.tier13-crown-frame-locked::before {
+  background: conic-gradient(
+    from 0deg,
+    rgba(12, 7, 16, 0.9) 0deg,
+    rgba(212, 160, 23, 0.72) 52deg,
+    rgba(159, 18, 57, 0.62) 118deg,
+    rgba(88, 28, 135, 0.48) 186deg,
+    rgba(253, 224, 71, 0.56) 252deg,
+    rgba(220, 38, 38, 0.52) 310deg,
+    rgba(12, 7, 16, 0.9) 360deg
+  );
+  animation-duration: 7.4s;
+}
+
+.tier13-crown-card {
+  position: relative;
+  border-radius: calc(1.2rem - 2.5px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 72% 62% at 50% 0%, rgba(234, 179, 8, 0.34) 0%, transparent 64%),
+    radial-gradient(ellipse 56% 56% at 12% 100%, rgba(127, 29, 29, 0.42) 0%, transparent 66%),
+    radial-gradient(ellipse 48% 54% at 90% 90%, rgba(88, 28, 135, 0.36) 0%, transparent 64%),
+    radial-gradient(ellipse 44% 44% at 84% 16%, rgba(253, 224, 71, 0.24) 0%, transparent 58%),
+    linear-gradient(138deg, #10080d 0%, #050307 40%, #1d1106 68%, #16040a 100%);
+  background-size: 185% 185%;
+  animation: tier11-aurora-drift 8.2s ease-in-out infinite;
+  box-shadow:
+    inset 0 1px 0 rgba(254, 240, 138, 0.5),
+    inset 0 -1px 0 rgba(220, 38, 38, 0.36);
+}
+
+.tier13-crown-card-locked {
+  position: relative;
+  border-radius: calc(1.2rem - 2px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 0%, rgba(212, 160, 23, 0.22) 0%, transparent 64%),
+    radial-gradient(ellipse 48% 52% at 14% 96%, rgba(127, 29, 55, 0.24) 0%, transparent 66%),
+    radial-gradient(ellipse 44% 48% at 88% 88%, rgba(88, 28, 135, 0.22) 0%, transparent 64%),
+    linear-gradient(140deg, #0b060b 0%, #040206 48%, #140b06 100%);
+  box-shadow: inset 0 1px 0 rgba(253, 224, 71, 0.24);
+}
+
+.tier13-crown-sheen::after {
+  content: '';
+  position: absolute;
+  inset: -20% -60%;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 33%,
+    rgba(24, 12, 32, 0.2) 41%,
+    rgba(234, 179, 8, 0.3) 47.5%,
+    rgba(255, 251, 235, 0.44) 50.5%,
+    rgba(220, 38, 38, 0.22) 53.5%,
+    transparent 64%
+  );
+  transform: translateX(-60%);
+  animation: tier11-foil-sweep 4.6s cubic-bezier(0.35, 0.05, 0.2, 1) infinite;
+}
+
+.tier13-title-shimmer {
+  background: linear-gradient(
+    90deg,
+    #fffbeb 0%,
+    #fde047 18%,
+    #a16207 34%,
+    #ef4444 50%,
+    #fef9c3 66%,
+    #c084fc 80%,
+    #f59e0b 92%,
+    #fffbeb 100%
+  );
+  background-size: 270% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rune-text-flow 3.9s linear infinite;
+  filter: drop-shadow(0 0 16px rgba(245, 196, 66, 0.56));
+}
+
+.tier13-title-locked {
+  background: linear-gradient(
+    90deg,
+    #fef3c7 0%,
+    #d4a017 30%,
+    #be123c 62%,
+    #fde68a 86%,
+    #fef3c7 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rune-text-flow 6.8s linear infinite;
+}
+
+.tier13-toast-glow {
+  border-color: rgba(253, 224, 71, 0.78);
+  background: linear-gradient(
+    135deg,
+    rgba(22, 14, 6, 0.96) 0%,
+    rgba(8, 4, 12, 0.96) 50%,
+    rgba(34, 6, 16, 0.96) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(254, 240, 138, 0.45),
+    0 22px 54px rgba(0, 0, 0, 0.94),
+    0 0 38px rgba(245, 196, 66, 0.48),
+    0 0 60px rgba(220, 38, 38, 0.24);
+}
+
+/* ===== "the infinity awaits...." GOLDEN GLITCHY PARTICLE-LINED TEASER ===== */
+.infinity-awaits-shell {
+  isolation: isolate;
+}
+
+.infinity-awaits-nebula {
+  background:
+    radial-gradient(ellipse 52% 64% at 50% 50%, rgba(234, 179, 8, 0.14) 0%, rgba(161, 98, 7, 0.06) 44%, transparent 74%),
+    radial-gradient(ellipse 30% 42% at 50% 50%, rgba(255, 251, 235, 0.08) 0%, transparent 66%);
+  filter: blur(4px);
+}
+
+.infinity-particle-rail {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 160, 23, 0.35) 18%,
+    rgba(253, 224, 71, 0.85) 50%,
+    rgba(212, 160, 23, 0.35) 82%,
+    transparent 100%
+  );
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.45);
+}
+
+.infinity-particle-rail-dots {
+  position: absolute;
+  inset: -2px 0;
+  background-image: radial-gradient(circle, rgba(254, 249, 195, 0.95) 1px, transparent 1.5px);
+  background-size: 14px 4px;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  animation: infinity-dots-drift 4.8s linear infinite;
+}
+
+.infinity-particle-rail-reverse .infinity-particle-rail-dots {
+  animation-direction: reverse;
+}
+
+.infinity-particle-rail-spark {
+  position: absolute;
+  top: -1.5px;
+  left: -18%;
+  width: 24%;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(253, 224, 71, 0.9) 50%,
+    #fffbeb 72%,
+    transparent 100%
+  );
+  filter: blur(0.4px);
+  box-shadow: 0 0 14px rgba(253, 224, 71, 0.9);
+  animation: infinity-spark-sweep 3.8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.infinity-particle-rail-reverse .infinity-particle-rail-spark {
+  animation-direction: reverse;
+  animation-duration: 4.5s;
+}
+
+.infinity-rail-node {
+  background: radial-gradient(circle, #fffbeb 0%, #fde047 52%, transparent 100%);
+  box-shadow: 0 0 10px rgba(253, 224, 71, 0.95);
+  animation: infinity-node-pulse 3.4s ease-in-out infinite;
+}
+
+.infinity-speck-drift {
+  background: radial-gradient(circle, #fef9c3 0%, #eab308 60%, transparent 100%);
+  box-shadow: 0 0 8px rgba(253, 224, 71, 0.72);
+  animation: infinity-speck-float 4.6s ease-in-out infinite;
+}
+
+.infinity-glitch-text {
+  background: linear-gradient(
+    90deg,
+    #fef3c7 0%,
+    #fde047 24%,
+    #fffbeb 50%,
+    #d97706 74%,
+    #fef3c7 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.56)) drop-shadow(0 0 42px rgba(217, 119, 6, 0.28));
+  animation:
+    rune-text-flow 4.4s linear infinite,
+    infinity-glitch-jitter 4.2s steps(1, end) infinite;
+}
+
+.infinity-glitch-text::before,
+.infinity-glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #fde047, #fffbeb, #f59e0b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.infinity-glitch-text::before {
+  text-shadow: -2px 0 rgba(254, 240, 138, 0.85);
+  opacity: 0;
+  animation: infinity-glitch-slice-a 3.7s steps(1, end) infinite;
+}
+
+.infinity-glitch-text::after {
+  text-shadow: 2px 0 rgba(217, 119, 6, 0.85);
+  opacity: 0;
+  animation: infinity-glitch-slice-b 4.1s steps(1, end) infinite;
+}
+
+@keyframes infinity-dots-drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 140px 0;
+  }
+}
+
+@keyframes infinity-spark-sweep {
+  0% {
+    left: -24%;
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    left: 104%;
+    opacity: 0;
+  }
+}
+
+@keyframes infinity-node-pulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(0.7);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.35);
+    opacity: 1;
+  }
+}
+
+@keyframes infinity-speck-float {
+  0%, 100% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(-9px) scale(1.2);
+    opacity: 0.92;
+  }
+}
+
+@keyframes infinity-glitch-jitter {
+  0%, 86%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  87% {
+    transform: translate3d(-2px, 0.5px, 0) skewX(-2deg);
+  }
+  89% {
+    transform: translate3d(2px, -0.5px, 0) skewX(1.5deg);
+  }
+  91% {
+    transform: translate3d(-1px, 0, 0);
+  }
+  93% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes infinity-glitch-slice-a {
+  0%, 84%, 92%, 100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0 0);
+  }
+  85% {
+    opacity: 0.9;
+    transform: translate3d(-3px, -1px, 0);
+    clip-path: inset(12% 0 58% 0);
+  }
+  88% {
+    opacity: 0.85;
+    transform: translate3d(3px, 0, 0);
+    clip-path: inset(56% 0 18% 0);
+  }
+  90% {
+    opacity: 0.65;
+    transform: translate3d(-1.5px, 1px, 0);
+    clip-path: inset(30% 0 42% 0);
+  }
+}
+
+@keyframes infinity-glitch-slice-b {
+  0%, 76%, 84%, 96%, 100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0 0);
+  }
+  77% {
+    opacity: 0.85;
+    transform: translate3d(2.5px, 1px, 0);
+    clip-path: inset(60% 0 12% 0);
+  }
+  80% {
+    opacity: 0.8;
+    transform: translate3d(-2.5px, -0.5px, 0);
+    clip-path: inset(18% 0 54% 0);
+  }
+  97% {
+    opacity: 0.72;
+    transform: translate3d(2px, 0, 0);
+    clip-path: inset(40% 0 36% 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tier11-crown-frame::before,
+  .tier11-crown-frame-locked::before,
+  .tier11-crown-card,
+  .tier11-crown-sheen::after,
+  .tier11-title-shimmer,
+  .tier11-title-locked,
+  .tier11-ray-spin,
+  .tier11-ray-spin-reverse,
+  .tier11-crown-float,
+  .tier11-gem-glint,
+  .tier11-diamond-rise,
+  .tier12-crown-frame::before,
+  .tier12-crown-frame-locked::before,
+  .tier12-crown-card,
+  .tier12-crown-sheen::after,
+  .tier12-title-shimmer,
+  .tier12-title-locked,
+  .tier12-enchant-title,
+  .tier13-crown-frame::before,
+  .tier13-crown-frame-locked::before,
+  .tier13-crown-card,
+  .tier13-crown-sheen::after,
+  .tier13-title-shimmer,
+  .tier13-title-locked,
+  .infinity-particle-rail-dots,
+  .infinity-particle-rail-spark,
+  .infinity-rail-node,
+  .infinity-speck-drift,
+  .infinity-glitch-text,
+  .infinity-glitch-text::before,
+  .infinity-glitch-text::after {
+    animation: none;
+  }
+  .tier11-crown-sheen::after,
+  .tier12-crown-sheen::after,
+  .tier13-crown-sheen::after,
+  .infinity-glitch-text::before,
+  .infinity-glitch-text::after {
+    opacity: 0;
+  }
+}
+
+:root[data-graphics="low"] .tier11-crown-frame,
+:root[data-graphics="low"] .tier11-crown-frame-locked,
+:root[data-graphics="low"] .tier10-card-unlocked,
+:root[data-graphics="low"] .tier11-card-unlocked,
+:root[data-graphics="low"] .tier11-toast-glow,
+:root[data-graphics="low"] .tier12-crown-frame,
+:root[data-graphics="low"] .tier12-crown-frame-locked,
+:root[data-graphics="low"] .tier12-toast-glow,
+:root[data-graphics="low"] .tier12-enchant-card-unlocked,
+:root[data-graphics="low"] .tier12-enchant-toast-glow,
+:root[data-graphics="low"] .tier13-crown-frame,
+:root[data-graphics="low"] .tier13-crown-frame-locked,
+:root[data-graphics="low"] .tier13-toast-glow {
+  box-shadow: none !important;
+}
+
+:root[data-graphics="low"] .tier11-crown-frame::before,
+:root[data-graphics="low"] .tier11-crown-frame-locked::before,
+:root[data-graphics="low"] .tier11-crown-card,
+:root[data-graphics="low"] .tier11-crown-sheen::after,
+:root[data-graphics="low"] .tier11-title-shimmer,
+:root[data-graphics="low"] .tier11-title-locked,
+:root[data-graphics="low"] .tier11-ray-spin,
+:root[data-graphics="low"] .tier11-ray-spin-reverse,
+:root[data-graphics="low"] .tier11-crown-float,
+:root[data-graphics="low"] .tier11-gem-glint,
+:root[data-graphics="low"] .tier11-diamond-rise,
+:root[data-graphics="low"] .tier12-crown-frame::before,
+:root[data-graphics="low"] .tier12-crown-frame-locked::before,
+:root[data-graphics="low"] .tier12-crown-card,
+:root[data-graphics="low"] .tier12-crown-sheen::after,
+:root[data-graphics="low"] .tier12-title-shimmer,
+:root[data-graphics="low"] .tier12-title-locked,
+:root[data-graphics="low"] .tier12-enchant-title,
+:root[data-graphics="low"] .tier13-crown-frame::before,
+:root[data-graphics="low"] .tier13-crown-frame-locked::before,
+:root[data-graphics="low"] .tier13-crown-card,
+:root[data-graphics="low"] .tier13-crown-sheen::after,
+:root[data-graphics="low"] .tier13-title-shimmer,
+:root[data-graphics="low"] .tier13-title-locked,
+:root[data-graphics="low"] .infinity-particle-rail-dots,
+:root[data-graphics="low"] .infinity-particle-rail-spark,
+:root[data-graphics="low"] .infinity-rail-node,
+:root[data-graphics="low"] .infinity-speck-drift,
+:root[data-graphics="low"] .infinity-glitch-text,
+:root[data-graphics="low"] .infinity-glitch-text::before,
+:root[data-graphics="low"] .infinity-glitch-text::after {
+  animation: none !important;
+}
+
+:root[data-graphics="low"] .tier11-crown-sheen::after,
+:root[data-graphics="low"] .tier12-crown-sheen::after,
+:root[data-graphics="low"] .tier13-crown-sheen::after,
+:root[data-graphics="low"] .tier11-diamond-rise,
+:root[data-graphics="low"] .infinity-particle-rail-spark,
+:root[data-graphics="low"] .infinity-speck-drift,
+:root[data-graphics="low"] .infinity-glitch-text::before,
+:root[data-graphics="low"] .infinity-glitch-text::after {
+  display: none !important;
+}
+
+/* ============================================================================
+   Mytosis Upgrades (v1.20) — Bespoke VFX for The Enchant, Absolute Cells,
+   The Tree of Heavens, Heavenly Canopy, Enchanted Runes & Absolute Cell Caps
+   ============================================================================ */
+
+@keyframes mu-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mu-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes mu-sheen-sweep {
+  0%,
+  52% {
+    transform: translateX(-140%) skewX(-20deg);
+    opacity: 0;
+  }
+  62% {
+    opacity: 0.72;
+  }
+  78%,
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes mu-mote-float {
+  0% {
+    transform: translateY(0px) translateX(0px) scale(0.6);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  55% {
+    transform: translateY(-28px) translateX(4px) scale(1);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translateY(-64px) translateX(-3px) scale(0.45);
+    opacity: 0;
+  }
+}
+
+@keyframes mu-cell-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes mu-cell-divide-l {
+  0%,
+  100% {
+    transform: translateX(0px) scale(1);
+  }
+  50% {
+    transform: translateX(-2.2px) scale(0.95);
+  }
+}
+
+@keyframes mu-cell-divide-r {
+  0%,
+  100% {
+    transform: translateX(0px) scale(1);
+  }
+  50% {
+    transform: translateX(2.2px) scale(0.95);
+  }
+}
+
+@keyframes mu-buy-burst-ring {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes mu-buy-burst-flash {
+  0% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes mu-title-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 240% 50%;
+  }
+}
+
+@keyframes mu-heavens-sap-flow {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes mu-heavens-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes mu-card-float-halo {
+  0%,
+  100% {
+    opacity: 0.52;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+/* Outer Mytosis Upgrades Altar Shell */
+.mu-panel {
+  position: relative;
+  background:
+    radial-gradient(ellipse 52% 90% at 14% 0%, rgba(192, 132, 252, 0.14), transparent 62%),
+    radial-gradient(ellipse 46% 90% at 50% 0%, rgba(74, 222, 128, 0.11), transparent 62%),
+    radial-gradient(ellipse 52% 95% at 86% 0%, rgba(253, 224, 71, 0.14), transparent 62%),
+    linear-gradient(160deg, rgba(16, 12, 22, 0.96) 0%, rgba(10, 10, 14, 0.97) 52%, rgba(16, 13, 8, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 20px 52px rgba(0, 0, 0, 0.72),
+    0 0 42px rgba(168, 85, 247, 0.08);
+}
+
+/* Individual Upgrade Cards */
+.mu-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.mu-card::after {
+  content: '';
+  position: absolute;
+  inset: -40% -20%;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.04) 40%,
+    rgba(255, 255, 255, 0.17) 50%,
+    rgba(255, 255, 255, 0.04) 60%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  opacity: 0;
+}
+
+.mu-card-enchant {
+  background:
+    radial-gradient(circle at 18% 18%, rgba(217, 70, 239, 0.22), transparent 52%),
+    radial-gradient(circle at 86% 88%, rgba(126, 34, 206, 0.2), transparent 56%),
+    linear-gradient(150deg, rgba(31, 15, 42, 0.95) 0%, rgba(18, 11, 27, 0.96) 55%, rgba(13, 9, 20, 0.97) 100%);
+}
+.mu-card-enchant.mu-card-active::after {
+  animation: mu-sheen-sweep 5.6s ease-in-out infinite;
+}
+
+.mu-card-cells {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(132, 204, 22, 0.18), transparent 52%),
+    radial-gradient(circle at 85% 84%, rgba(22, 163, 74, 0.2), transparent 56%),
+    linear-gradient(150deg, rgba(14, 34, 22, 0.95) 0%, rgba(9, 22, 15, 0.96) 58%, rgba(7, 15, 11, 0.97) 100%);
+}
+.mu-card-cells::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.13;
+  background-image:
+    radial-gradient(circle at 12px 12px, rgba(163, 230, 53, 0.55) 1px, transparent 1.2px),
+    radial-gradient(circle at 26px 24px, rgba(74, 222, 128, 0.4) 1px, transparent 1.2px);
+  background-size: 32px 32px;
+}
+.mu-card-cells.mu-card-active::after {
+  animation: mu-sheen-sweep 6.2s ease-in-out infinite 1.4s;
+}
+
+.mu-card-heavens {
+  background:
+    radial-gradient(circle at 50% -10%, rgba(254, 240, 138, 0.25), transparent 55%),
+    radial-gradient(circle at 84% 90%, rgba(202, 138, 4, 0.2), transparent 58%),
+    linear-gradient(155deg, rgba(42, 31, 10, 0.95) 0%, rgba(24, 18, 9, 0.96) 56%, rgba(14, 11, 7, 0.97) 100%);
+}
+.mu-card-heavens.mu-card-active::after {
+  animation: mu-sheen-sweep 5.1s ease-in-out infinite 0.7s;
+}
+
+/* Rotating Conic God-Rays for Tree of Heavens */
+.mu-godrays {
+  position: absolute;
+  left: 50%;
+  top: -38%;
+  width: 240px;
+  height: 240px;
+  margin-left: -120px;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: 9999px;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(254, 243, 199, 0.14) 0deg 10deg,
+    transparent 10deg 30deg
+  );
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 0%, transparent 68%);
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 0%, transparent 68%);
+  animation: mu-spin-slow 26s linear infinite;
+}
+
+/* Emblems */
+.mu-spin-slow {
+  transform-origin: center;
+  animation: mu-spin-slow 14s linear infinite;
+}
+.mu-spin-reverse {
+  transform-origin: center;
+  animation: mu-spin-reverse 9.5s linear infinite;
+}
+.mu-cell-breathe {
+  transform-origin: center;
+  animation: mu-cell-breathe 3.6s ease-in-out infinite;
+}
+.mu-cell-divide-l {
+  transform-origin: center;
+  animation: mu-cell-divide-l 3.1s ease-in-out infinite;
+}
+.mu-cell-divide-r {
+  transform-origin: center;
+  animation: mu-cell-divide-r 3.1s ease-in-out infinite;
+}
+.mu-mote {
+  animation-name: mu-mote-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+/* Shimmering Card Titles */
+.mu-title-enchant {
+  background: linear-gradient(90deg, #fae8ff 0%, #e879f9 35%, #c084fc 62%, #fffbeb 84%, #fae8ff 100%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mu-title-flow 5.4s linear infinite;
+}
+.mu-title-cells {
+  background: linear-gradient(90deg, #ecfccb 0%, #4ade80 35%, #bef264 68%, #dcfce7 88%, #ecfccb 100%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mu-title-flow 5.8s linear infinite;
+}
+.mu-title-heavens {
+  background: linear-gradient(90deg, #fffbeb 0%, #fde047 32%, #f59e0b 58%, #ffffff 80%, #fffbeb 100%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mu-title-flow 4.8s linear infinite;
+}
+
+/* Purchase Burst Effect */
+.mu-buy-burst-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 110px;
+  height: 110px;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 25;
+  animation: mu-buy-burst-ring 560ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.mu-buy-burst-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 24;
+  animation: mu-buy-burst-flash 420ms ease-out forwards;
+}
+
+/* Tree of Heavens Sky Sanctuary VFX */
+.heavens-sap-flow {
+  stroke-dasharray: 9 9;
+  animation: mu-heavens-sap-flow 1.35s linear infinite;
+}
+.heavens-halo-spin {
+  transform-box: view-box;
+  animation: mu-spin-slow 24s linear infinite;
+}
+.heavens-twinkle {
+  transform-box: view-box;
+  animation: mu-heavens-twinkle 3.2s ease-in-out infinite;
+}
+
+.heavens-branch-card {
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(254, 243, 199, 0.2), transparent 62%),
+    linear-gradient(155deg, rgba(44, 34, 14, 0.96) 0%, rgba(24, 19, 10, 0.97) 60%, rgba(16, 12, 8, 0.98) 100%);
+}
+.heavens-branch-card::after {
+  content: '';
+  position: absolute;
+  inset: -40% -20%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 251, 235, 0.16) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-22deg);
+  animation: mu-sheen-sweep 6.4s ease-in-out infinite;
+}
+
+.heavens-ascended-branch {
+  box-shadow:
+    inset 0 1px 0 rgba(254, 249, 195, 0.24),
+    0 0 18px rgba(250, 204, 21, 0.24),
+    0 6px 16px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* Enchanted Rune Aura (when rune level exceeds original base max) */
+.rune-enchanted-card {
+  box-shadow:
+    inset 0 1px 0 rgba(245, 208, 254, 0.28),
+    0 0 18px rgba(192, 132, 252, 0.22),
+    0 0 30px rgba(253, 224, 71, 0.08) !important;
+}
+.rune-enchanted-card::after {
+  animation-duration: 3.4s !important;
+}
+
+/* Absolute Cell Upgrade Aura (when Single Cell upgrade exceeds original base cap) */
+.sc-upgrade-absolute {
+  border-color: rgba(134, 239, 172, 0.72) !important;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(190, 242, 100, 0.16), transparent 52%),
+    radial-gradient(circle at 88% 92%, rgba(34, 197, 94, 0.18), transparent 56%),
+    linear-gradient(155deg, rgba(16, 40, 24, 0.94) 0%, rgba(10, 24, 15, 0.96) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(217, 249, 157, 0.26),
+    0 12px 30px rgba(0, 0, 0, 0.68),
+    0 0 26px rgba(74, 222, 128, 0.24) !important;
+}
+.sc-upgrade-absolute::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(217, 249, 157, 0.12) 50%,
+    transparent 100%
+  );
+  animation: mu-card-float-halo 3.4s ease-in-out infinite;
+}
+
+/* ===== Hyper-Growth Ascension Panel (Tier 3 Chapter 1 Anomaly — Showpiece VFX) ===== */
+@keyframes hyperPanelPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.76) translateY(26px);
+    filter: brightness(2) saturate(1.5);
+  }
+  56% {
+    opacity: 1;
+    transform: scale(1.032) translateY(-5px);
+    filter: brightness(1.2) saturate(1.18);
+  }
+  80% {
+    transform: scale(0.99) translateY(2px);
+    filter: brightness(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: brightness(1);
+  }
+}
+
+@keyframes hyperTitleShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 220% 50%;
+  }
+}
+
+@keyframes hyperMagnetPulse {
+  0%,
+  100% {
+    opacity: 0.5;
+    box-shadow:
+      inset 0 0 28px rgba(125, 211, 252, 0.2),
+      0 0 26px rgba(168, 85, 247, 0.34),
+      0 0 54px rgba(56, 189, 248, 0.14);
+  }
+  50% {
+    opacity: 0.95;
+    box-shadow:
+      inset 0 0 46px rgba(125, 211, 252, 0.38),
+      0 0 42px rgba(168, 85, 247, 0.55),
+      0 0 82px rgba(56, 189, 248, 0.28);
+  }
+}
+
+@keyframes hyperRimSweep {
+  0% {
+    transform: translateX(-110%) skewX(-18deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.55;
+  }
+  42% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes hyperMagnetFluxDash {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -68;
+  }
+}
+
+@keyframes hyperMagnetFluxRev {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 52;
+  }
+}
+
+@keyframes hyperRiftBreath {
+  0%,
+  100% {
+    opacity: 0.9;
+    filter: drop-shadow(0 0 18px rgba(168, 85, 247, 0.58));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 32px rgba(216, 180, 254, 0.88));
+  }
+}
+
+@keyframes hyperRiftLightning {
+  0%,
+  18%,
+  24%,
+  64%,
+  70%,
+  100% {
+    opacity: 0.28;
+  }
+  20%,
+  22%,
+  66%,
+  68% {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px #ffffff);
+  }
+}
+
+@keyframes hyperShardDriftA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(5px, -11px, 0) rotate(12deg);
+  }
+}
+
+@keyframes hyperShardDriftB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-4px, 10px, 0) rotate(-14deg);
+  }
+}
+
+@keyframes hyperShardDriftC {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(7px, 8px, 0) rotate(9deg);
+  }
+}
+
+@keyframes hyperSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hyperSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes hyperTowerPulse {
+  0%,
+  100% {
+    transform: translateY(2px) scale(0.96);
+    opacity: 0.14;
+  }
+  50% {
+    transform: translateY(-4px) scale(1.04);
+    opacity: 0.28;
+  }
+}
+
+@keyframes hyperHandGrabLeft {
+  0% {
+    transform: translate3d(-34px, 4px, 0) rotate(-4deg) scale(0.95);
+    opacity: 0.86;
+  }
+  24% {
+    transform: translate3d(-48px, -5px, 0) rotate(-7deg) scale(0.93);
+    opacity: 0.9;
+  }
+  44% {
+    /* Stalking pause before strike */
+    transform: translate3d(-42px, -2px, 0) rotate(-5deg) scale(0.95);
+    opacity: 0.94;
+  }
+  52% {
+    /* Violent lunge into the magnetic barrier */
+    transform: translate3d(26px, 0px, 0) rotate(3deg) scale(1.05);
+    opacity: 1;
+  }
+  56% {
+    /* High-voltage magnetic shudder */
+    transform: translate3d(19px, -3.5px, 0) rotate(0.5deg) scale(1.03);
+    opacity: 1;
+  }
+  60% {
+    transform: translate3d(24px, 3px, 0) rotate(3.2deg) scale(1.03);
+    opacity: 1;
+  }
+  64% {
+    transform: translate3d(20px, -1.5px, 0) rotate(1deg) scale(1.02);
+    opacity: 1;
+  }
+  78% {
+    /* Blasted violently back into the void rift */
+    transform: translate3d(-56px, 8px, 0) rotate(-9deg) scale(0.91);
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(-34px, 4px, 0) rotate(-4deg) scale(0.95);
+    opacity: 0.86;
+  }
+}
+
+@keyframes hyperHandGrabRight {
+  0% {
+    transform: scaleX(-1) translate3d(-34px, -4px, 0) rotate(-4deg) scale(0.95);
+    opacity: 0.86;
+  }
+  24% {
+    transform: scaleX(-1) translate3d(-48px, 5px, 0) rotate(-7deg) scale(0.93);
+    opacity: 0.9;
+  }
+  44% {
+    transform: scaleX(-1) translate3d(-42px, 2px, 0) rotate(-5deg) scale(0.95);
+    opacity: 0.94;
+  }
+  52% {
+    transform: scaleX(-1) translate3d(26px, 0px, 0) rotate(3deg) scale(1.05);
+    opacity: 1;
+  }
+  56% {
+    transform: scaleX(-1) translate3d(19px, 3.5px, 0) rotate(0.5deg) scale(1.03);
+    opacity: 1;
+  }
+  60% {
+    transform: scaleX(-1) translate3d(24px, -3px, 0) rotate(3.2deg) scale(1.03);
+    opacity: 1;
+  }
+  64% {
+    transform: scaleX(-1) translate3d(20px, 1.5px, 0) rotate(1deg) scale(1.02);
+    opacity: 1;
+  }
+  78% {
+    transform: scaleX(-1) translate3d(-56px, -8px, 0) rotate(-9deg) scale(0.91);
+    opacity: 0.78;
+  }
+  100% {
+    transform: scaleX(-1) translate3d(-34px, -4px, 0) rotate(-4deg) scale(0.95);
+    opacity: 0.86;
+  }
+}
+
+@keyframes hyperMagnetFlare {
+  0%,
+  47% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  53% {
+    opacity: 1;
+    transform: scale(1.38);
+  }
+  62% {
+    opacity: 0.75;
+    transform: scale(1.05);
+  }
+  74% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes hyperMagnetRipple {
+  0%,
+  48% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  54% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  76% {
+    opacity: 0;
+    transform: scale(2.05);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+}
+
+@keyframes hyperMagnetRipple2 {
+  0%,
+  50% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  58% {
+    opacity: 0.88;
+    transform: scale(1.2);
+  }
+  82% {
+    opacity: 0;
+    transform: scale(2.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes hyperMagnetSparks {
+  0%,
+  49% {
+    opacity: 0;
+    transform: translateX(0) scale(0.6);
+  }
+  54% {
+    opacity: 1;
+    transform: translateX(-6px) scale(1.05);
+  }
+  68% {
+    opacity: 0;
+    transform: translateX(-28px) scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(0) scale(0.6);
+  }
+}
+
+@keyframes hyperMagnetLineFlare {
+  0%,
+  46%,
+  72%,
+  100% {
+    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.58));
+    opacity: 0.88;
+  }
+  54% {
+    filter: drop-shadow(0 0 22px rgba(224, 242, 254, 1));
+    opacity: 1;
+  }
+}
+
+@keyframes hyperProgressShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes hyperBuyPulse {
+  0%,
+  100% {
+    background-position: 0% 50%;
+    box-shadow:
+      0 0 14px rgba(192, 132, 252, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+  50% {
+    background-position: 100% 50%;
+    box-shadow:
+      0 0 24px rgba(253, 224, 71, 0.58),
+      0 0 38px rgba(192, 132, 252, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+}
+
+@keyframes hyperBuyBurstAnim {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+.hyper-stage {
+  overflow: visible;
+}
+
+.hyper-panel-pop {
+  animation: hyperPanelPop 820ms cubic-bezier(0.22, 1.32, 0.36, 1) both;
+}
+
+.hyper-panel {
+  --mx: 50%;
+  --my: 50%;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(168, 85, 247, 0.28), transparent 46%),
+    radial-gradient(circle at 82% 88%, rgba(56, 189, 248, 0.18), transparent 44%),
+    linear-gradient(155deg, #0b0419 0%, #17082f 48%, #06020d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 208, 254, 0.34),
+    inset 0 0 34px rgba(139, 92, 246, 0.24),
+    0 20px 64px rgba(0, 0, 0, 0.8),
+    0 0 48px rgba(168, 85, 247, 0.32);
+}
+
+.hyper-spotlight {
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+  background: radial-gradient(
+    280px circle at var(--mx) var(--my),
+    rgba(216, 180, 254, 0.15),
+    rgba(56, 189, 248, 0.06) 40%,
+    transparent 72%
+  );
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.hyper-panel:hover .hyper-spotlight {
+  opacity: 1;
+}
+
+.hyper-magnet-shell {
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+  border: 1px solid rgba(186, 230, 253, 0.42);
+  animation: hyperMagnetPulse 3.4s ease-in-out infinite;
+}
+
+.hyper-rim-sweep {
+  position: absolute;
+  inset: 0;
+  width: 44%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(224, 242, 254, 0.18),
+    rgba(240, 171, 252, 0.14),
+    transparent
+  );
+  animation: hyperRimSweep 7.2s ease-in-out infinite;
+}
+
+.hyper-dome-cap {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 82%;
+  height: 18px;
+  border-radius: 999px;
+  filter: blur(8px);
+  opacity: 0.42;
+}
+
+.hyper-dome-cap-t {
+  top: -8px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(192, 132, 252, 0.72),
+    rgba(125, 211, 252, 0.9),
+    rgba(192, 132, 252, 0.72),
+    transparent
+  );
+}
+
+.hyper-dome-cap-b {
+  bottom: -8px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(56, 189, 248, 0.55),
+    rgba(192, 132, 252, 0.75),
+    rgba(56, 189, 248, 0.55),
+    transparent
+  );
+}
+
+.hyper-title-shimmer {
+  background-image: linear-gradient(
+    110deg,
+    #ffffff 0%,
+    #e9d5ff 26%,
+    #7dd3fc 48%,
+    #fde68a 70%,
+    #ffffff 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(192, 132, 252, 0.52));
+  animation: hyperTitleShimmer 6.5s linear infinite;
+}
+
+.hyper-divider-diamond {
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.65);
+}
+
+/* 4 corner magnetic pylon anchor nodes on the panel frame */
+.hyper-pylon {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #ffffff 15%, #7dd3fc 55%, rgba(168, 85, 247, 0) 75%);
+  box-shadow: 0 0 12px rgba(125, 211, 252, 0.9), 0 0 22px rgba(168, 85, 247, 0.55);
+  z-index: 18;
+}
+.hyper-pylon-tl {
+  top: -4px;
+  left: -4px;
+}
+.hyper-pylon-tr {
+  top: -4px;
+  right: -4px;
+}
+.hyper-pylon-bl {
+  bottom: -4px;
+  left: -4px;
+}
+.hyper-pylon-br {
+  bottom: -4px;
+  right: -4px;
+}
+
+/* Shared SVG transform hygiene: prevents wobbling/off-axis spinning in Chromium/Safari */
+.hyper-svg-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.hyper-svg-origin {
+  transform-origin: 34px 170px;
+}
+
+/* Unified flanking unit: Void Rift + Hand + Magnetic Barrier locked together */
+.hyper-side-unit {
+  position: absolute;
+  top: 50%;
+  width: 260px;
+  height: 340px;
+  margin-top: -170px;
+  z-index: 6;
+}
+
+.hyper-side-l {
+  right: calc(100% - 14px);
+  transform-origin: right center;
+}
+
+.hyper-side-r {
+  right: 14px;
+  transform: scaleX(-1);
+  transform-origin: right center;
+}
+
+.hyper-void-rift {
+  position: absolute;
+  left: -48px;
+  top: 0;
+  width: 210px;
+  height: 340px;
+  animation: hyperRiftBreath 4.2s ease-in-out infinite;
+}
+
+.hyper-rift-lens {
+  animation: hyperSpinSlow 24s linear infinite;
+}
+
+.hyper-rift-lightning {
+  animation: hyperRiftLightning 3.8s linear infinite;
+}
+
+.hyper-rift-shard-a {
+  animation: hyperShardDriftA 5.2s ease-in-out infinite;
+}
+
+.hyper-rift-shard-b {
+  animation: hyperShardDriftB 6.1s ease-in-out infinite;
+}
+
+.hyper-rift-shard-c {
+  animation: hyperShardDriftC 5.6s ease-in-out infinite;
+}
+
+/* Single unified strike keyframe for BOTH hands (right side is statically mirrored by parent!) */
+@keyframes hyperHandStrike {
+  0% {
+    transform: translate3d(-32px, 4px, 0) rotate(-4deg);
+    opacity: 0.88;
+  }
+  24% {
+    transform: translate3d(-44px, -4px, 0) rotate(-6deg);
+    opacity: 0.92;
+  }
+  44% {
+    /* Stalking pause right before lunge */
+    transform: translate3d(-38px, -1px, 0) rotate(-4.5deg);
+    opacity: 0.96;
+  }
+  52% {
+    /* Impacts the exact crest of the magnetic dome arc */
+    transform: translate3d(4px, 0px, 0) rotate(2deg);
+    opacity: 1;
+  }
+  56% {
+    /* Magnetic repulsion micro-shudder */
+    transform: translate3d(-2px, -3px, 0) rotate(0.2deg);
+    opacity: 1;
+  }
+  60% {
+    transform: translate3d(2px, 2.5px, 0) rotate(2.4deg);
+    opacity: 1;
+  }
+  64% {
+    transform: translate3d(-3px, -1px, 0) rotate(0.5deg);
+    opacity: 1;
+  }
+  78% {
+    /* Blasted straight back into the void rift */
+    transform: translate3d(-48px, 6px, 0) rotate(-7.5deg);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(-32px, 4px, 0) rotate(-4deg);
+    opacity: 0.88;
+  }
+}
+
+.hyper-hand-svg {
+  position: absolute;
+  left: -8px;
+  top: 90px;
+  width: 240px;
+  height: 160px;
+  transform-origin: 20% 50%;
+  will-change: transform, opacity;
+  animation: hyperHandStrike 4.8s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+}
+
+.hyper-wrist-ring {
+  animation: hyperSpinSlow 9.5s linear infinite;
+}
+
+.hyper-wrist-ring-rev {
+  animation: hyperSpinReverse 12s linear infinite;
+}
+
+.hyper-eye-ring {
+  animation: hyperSpinReverse 7s linear infinite;
+}
+
+.hyper-magnet-arc {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  width: 96px;
+  height: 340px;
+  z-index: 16;
+}
+
+.hyper-magnet-flux {
+  animation: hyperMagnetFluxDash 1.8s linear infinite;
+}
+
+.hyper-magnet-flux-rev {
+  animation: hyperMagnetFluxRev 2.3s linear infinite;
+}
+
+.hyper-magnet-line {
+  animation: hyperMagnetLineFlare 4.8s ease-out infinite;
+}
+
+.hyper-magnet-flare {
+  animation: hyperMagnetFlare 4.8s ease-out infinite;
+}
+
+.hyper-magnet-ripple {
+  animation: hyperMagnetRipple 4.8s ease-out infinite;
+}
+
+.hyper-magnet-ripple-2 {
+  animation: hyperMagnetRipple2 4.8s ease-out infinite;
+}
+
+.hyper-magnet-sparks {
+  animation: hyperMagnetSparks 4.8s ease-out infinite;
+}
+
+/* Out-of-phase timing offset for the right-side anomaly unit */
+.hyper-phase-l {
+  animation-delay: 0s;
+}
+.hyper-phase-r {
+  animation-delay: -2.25s;
+}
+
+.hyper-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 26px rgba(0, 0, 0, 0.48);
+}
+
+.hyper-card[data-unlocked='true'] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 28px rgba(0, 0, 0, 0.52),
+    0 0 24px color-mix(in srgb, var(--hg-accent) 18%, transparent);
+}
+
+.hyper-card[data-ready='true'] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 12px 30px rgba(0, 0, 0, 0.55),
+    0 0 30px var(--hg-glow);
+}
+
+.hyper-crest-watermark {
+  position: absolute;
+  right: -12px;
+  top: -12px;
+  width: 96px;
+  height: 96px;
+  opacity: 0.14;
+}
+
+.hyper-spin-slow {
+  animation: hyperSpinSlow 22s linear infinite;
+}
+
+.hyper-spin-reverse {
+  animation: hyperSpinReverse 18s linear infinite;
+}
+
+.hyper-tower-pulse {
+  animation: hyperTowerPulse 4.2s ease-in-out infinite;
+}
+
+.hyper-progress-active {
+  background-size: 200% 100% !important;
+  animation: hyperProgressShimmer 2.4s linear infinite;
+}
+
+.hyper-progress-tip {
+  box-shadow:
+    0 0 10px #ffffff,
+    0 0 18px var(--hg-accent);
+}
+
+.hyper-buy-btn-ready {
+  background-image: linear-gradient(110deg, #6d28d9, #c026d3, #7e22ce, #db2777);
+  background-size: 220% 100%;
+  animation: hyperBuyPulse 3s ease-in-out infinite;
+}
+
+.hyper-buy-burst {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 140px;
+  height: 140px;
+  border-radius: 999px;
+  border: 2px solid var(--hg-accent);
+  background: radial-gradient(circle, var(--hg-glow), transparent 68%);
+  animation: hyperBuyBurstAnim 540ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (max-width: 1220px) {
+  .hyper-side-l {
+    transform: scale(0.76);
+    opacity: 0.9;
+  }
+  .hyper-side-r {
+    transform: scaleX(-1) scale(0.76);
+    opacity: 0.9;
+  }
+}
+
+@media (max-width: 900px) {
+  .hyper-side-l {
+    transform: scale(0.56);
+    opacity: 0.62;
+  }
+  .hyper-side-r {
+    transform: scaleX(-1) scale(0.56);
+    opacity: 0.62;
+  }
+}
+
+@media (max-width: 640px) {
+  .hyper-side-unit {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mu-card::after,
+  .mu-rolls-streaks,
+  .mu-t5-ember,
+  .mu-t5-ecg-line,
+  .mu-t5-core-pulse,
+  .mu-t5-blood-border,
+  .mu-t5-forge-halo,
+  .mu-t5-ruby-wave,
+  .mu-t5-radar-ping,
+  .mu-t5-cell-wave,
+  .mu-t5-heart-ring,
+  .mu-t5-inf-breathe,
+  .mu-t5-bar-shimmer,
+  .mu-godrays,
+  .mu-spin-slow,
+  .mu-spin-reverse,
+  .mu-cell-breathe,
+  .mu-cell-divide-l,
+  .mu-cell-divide-r,
+  .mu-mote,
+  .mu-title-enchant,
+  .mu-title-cells,
+  .mu-title-heavens,
+  .mu-buy-burst-ring,
+  .mu-buy-burst-flash,
+  .heavens-sap-flow,
+  .heavens-halo-spin,
+  .heavens-twinkle,
+  .heavens-branch-card::after,
+  .sc-upgrade-absolute::before,
+  .hyper-panel-pop,
+  .hyper-title-shimmer,
+  .hyper-magnet-shell,
+  .hyper-rim-sweep,
+  .hyper-void-rift,
+  .hyper-rift-lens,
+  .hyper-rift-lightning,
+  .hyper-rift-shard-a,
+  .hyper-rift-shard-b,
+  .hyper-rift-shard-c,
+  .hyper-hand-svg,
+  .hyper-wrist-ring,
+  .hyper-wrist-ring-rev,
+  .hyper-pylon,
+  .hyper-eye-ring,
+  .hyper-magnet-flux,
+  .hyper-magnet-flux-rev,
+  .hyper-magnet-line,
+  .hyper-magnet-flare,
+  .hyper-magnet-ripple,
+  .hyper-magnet-ripple-2,
+  .hyper-magnet-sparks,
+  .hyper-spin-slow,
+  .hyper-spin-reverse,
+  .hyper-tower-pulse,
+  .hyper-progress-active,
+  .hyper-buy-btn-ready,
+  .hyper-buy-burst {
+    animation: none !important;
+  }
+  .mu-card::after,
+  .mu-t5-ember,
+  .mu-t5-forge-halo,
+  .mu-t5-radar-ping,
+  .mu-t5-heart-ring,
+  .mu-t5-bar-shimmer,
+  .heavens-branch-card::after,
+  .mu-mote,
+  .hyper-rim-sweep,
+  .hyper-spotlight {
+    opacity: 0 !important;
+  }
+  .mu-t5-ecg-line {
+    stroke-dashoffset: 0 !important;
+    opacity: 0.45 !important;
+  }
+}
+
+:root[data-graphics="low"] .mu-panel,
+:root[data-graphics="low"] .mu-card,
+:root[data-graphics="low"] .heavens-branch-card,
+:root[data-graphics="low"] .heavens-ascended-branch,
+:root[data-graphics="low"] .rune-enchanted-card,
+:root[data-graphics="low"] .sc-upgrade-absolute,
+:root[data-graphics="low"] .hyper-panel,
+:root[data-graphics="low"] .hyper-card,
+:root[data-graphics="low"] .hyper-magnet-arc,
+:root[data-graphics="low"] .hyper-void-rift {
+  box-shadow: none !important;
+  filter: none !important;
+}
+:root[data-graphics="low"] .mu-card::after,
+:root[data-graphics="low"] .mu-rolls-streaks,
+:root[data-graphics="low"] .mu-t5-ember,
+:root[data-graphics="low"] .mu-t5-ecg-line,
+:root[data-graphics="low"] .mu-t5-core-pulse,
+:root[data-graphics="low"] .mu-t5-blood-border,
+:root[data-graphics="low"] .mu-t5-forge-halo,
+:root[data-graphics="low"] .mu-t5-ruby-wave,
+:root[data-graphics="low"] .mu-t5-radar-ping,
+:root[data-graphics="low"] .mu-t5-cell-wave,
+:root[data-graphics="low"] .mu-t5-heart-ring,
+:root[data-graphics="low"] .mu-t5-inf-breathe,
+:root[data-graphics="low"] .mu-t5-bar-shimmer,
+:root[data-graphics="low"] .mu-godrays,
+:root[data-graphics="low"] .mu-spin-slow,
+:root[data-graphics="low"] .mu-spin-reverse,
+:root[data-graphics="low"] .mu-cell-breathe,
+:root[data-graphics="low"] .mu-cell-divide-l,
+:root[data-graphics="low"] .mu-cell-divide-r,
+:root[data-graphics="low"] .mu-mote,
+:root[data-graphics="low"] .mu-title-enchant,
+:root[data-graphics="low"] .mu-title-cells,
+:root[data-graphics="low"] .mu-title-heavens,
+:root[data-graphics="low"] .heavens-sap-flow,
+:root[data-graphics="low"] .heavens-halo-spin,
+:root[data-graphics="low"] .heavens-twinkle,
+:root[data-graphics="low"] .heavens-branch-card::after,
+:root[data-graphics="low"] .sc-upgrade-absolute::before,
+:root[data-graphics="low"] .hyper-panel-pop,
+:root[data-graphics="low"] .hyper-title-shimmer,
+:root[data-graphics="low"] .hyper-magnet-shell,
+:root[data-graphics="low"] .hyper-rim-sweep,
+:root[data-graphics="low"] .hyper-void-rift,
+:root[data-graphics="low"] .hyper-rift-lens,
+:root[data-graphics="low"] .hyper-rift-lightning,
+:root[data-graphics="low"] .hyper-rift-shard-a,
+:root[data-graphics="low"] .hyper-rift-shard-b,
+:root[data-graphics="low"] .hyper-rift-shard-c,
+:root[data-graphics="low"] .hyper-hand-svg,
+:root[data-graphics="low"] .hyper-wrist-ring,
+:root[data-graphics="low"] .hyper-wrist-ring-rev,
+:root[data-graphics="low"] .hyper-pylon,
+:root[data-graphics="low"] .hyper-eye-ring,
+:root[data-graphics="low"] .hyper-magnet-flux,
+:root[data-graphics="low"] .hyper-magnet-flux-rev,
+:root[data-graphics="low"] .hyper-magnet-line,
+:root[data-graphics="low"] .hyper-magnet-flare,
+:root[data-graphics="low"] .hyper-magnet-ripple,
+:root[data-graphics="low"] .hyper-magnet-ripple-2,
+:root[data-graphics="low"] .hyper-magnet-sparks,
+:root[data-graphics="low"] .hyper-spin-slow,
+:root[data-graphics="low"] .hyper-spin-reverse,
+:root[data-graphics="low"] .hyper-tower-pulse,
+:root[data-graphics="low"] .hyper-progress-active,
+:root[data-graphics="low"] .hyper-buy-btn-ready,
+:root[data-graphics="low"] .hyper-buy-burst,
+:root[data-graphics="low"] .secret-sigil-jitter,
+:root[data-graphics="low"] .secretency-title-glitch,
+:root[data-graphics="low"] .rune-owned-null_cipher,
+:root[data-graphics="low"] .rune-owned-void_redact,
+:root[data-graphics="low"] .rune-owned-black_eclipse,
+:root[data-graphics="low"] .rune-owned-ash_seraph,
+:root[data-graphics="low"] .rune-owned-dead_pulse,
+:root[data-graphics="low"] .rune-owned-classified_zero,
+:root[data-graphics="low"] .rune-locked-secretency {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .secret-sigil-jitter,
+  .secretency-title-glitch,
+  .rune-owned-null_cipher,
+  .rune-owned-void_redact,
+  .rune-owned-black_eclipse,
+  .rune-owned-ash_seraph,
+  .rune-owned-dead_pulse,
+  .rune-owned-classified_zero,
+  .rune-locked-secretency {
+    animation: none !important;
+  }
+}
+:root[data-graphics="low"] .mu-mote,
+:root[data-graphics="low"] .mu-godrays,
+:root[data-graphics="low"] .heavens-branch-card::after,
+:root[data-graphics="low"] .hyper-rim-sweep,
+:root[data-graphics="low"] .hyper-spotlight,
+:root[data-graphics="low"] .hyper-dome-cap,
+:root[data-graphics="low"] .hyper-pylon {
+  display: none !important;
+}
+
+/* ============================================================================
+   Evolution Tier 6, Cracked Tree of Life, Button of Infinity & Tier 14 (v1.39)
+   ============================================================================ */
+
+/* --- Evolution Tier 6 Card (dark, glitchy, periodic white flashing dot) --- */
+@keyframes evo-t6-jitter {
+  0%, 84%, 100% {
+    transform: translate3d(0, 0, 0);
+    border-color: rgba(82, 82, 91, 0.72);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.9), 0 0 10px rgba(0, 0, 0, 0.65);
+  }
+  86% {
+    transform: translate3d(-1.5px, 0.5px, 0);
+    border-color: rgba(244, 244, 245, 0.58);
+    box-shadow: inset 0 0 22px rgba(255, 255, 255, 0.12), -2px 0 6px rgba(255, 255, 255, 0.18);
+  }
+  88% {
+    transform: translate3d(1.5px, -0.5px, 0);
+    border-color: rgba(63, 63, 70, 0.9);
+  }
+  90% {
+    transform: translate3d(-0.5px, 0, 0);
+  }
+  92% {
+    transform: translate3d(0, 0, 0);
+    border-color: rgba(212, 212, 216, 0.42);
+  }
+}
+
+@keyframes evo-t6-dot-flash {
+  0%, 72%, 77%, 100% {
+    opacity: 0;
+    transform: scale(0.45);
+    box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+  }
+  74% {
+    opacity: 1;
+    transform: scale(1.45);
+    box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.95), 0 0 16px 4px rgba(255, 255, 255, 0.55);
+  }
+  75.5% {
+    opacity: 0.72;
+    transform: scale(1);
+    box-shadow: 0 0 5px 1px rgba(255, 255, 255, 0.75);
+  }
+}
+
+@keyframes evo-t6-scan {
+  0% {
+    background-position: 0 0;
+    opacity: 0.18;
+  }
+  50% {
+    opacity: 0.34;
+  }
+  100% {
+    background-position: 0 18px;
+    opacity: 0.18;
+  }
+}
+
+@keyframes evo-t6-text-glitch {
+  0%, 82%, 100% {
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.18);
+    transform: translateX(0);
+  }
+  84% {
+    text-shadow: -1.5px 0 rgba(255, 255, 255, 0.7), 1.5px 0 rgba(161, 161, 170, 0.65);
+    transform: translateX(0.8px);
+  }
+  87% {
+    text-shadow: 1.5px 0 rgba(255, 255, 255, 0.55), -1.5px 0 rgba(82, 82, 91, 0.9);
+    transform: translateX(-1px);
+  }
+  90% {
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+    transform: translateX(0);
+  }
+}
+
+.evo-tier6-glitch-card {
+  background: radial-gradient(circle at 82% 20%, rgba(255, 255, 255, 0.06), transparent 46%),
+    linear-gradient(160deg, #09080c 0%, #040305 58%, #0d0b10 100%);
+  animation: evo-t6-jitter 4.1s steps(2, end) infinite;
+}
+
+.evo-tier6-scanline {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.08) 0px,
+    rgba(255, 255, 255, 0.08) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  animation: evo-t6-scan 1.6s linear infinite;
+}
+
+.evo-tier6-flash-dot {
+  opacity: 0;
+  animation: evo-t6-dot-flash 3.4s ease-in-out infinite;
+}
+
+.evo-tier6-glitch-text {
+  animation: evo-t6-text-glitch 3.8s steps(2, end) infinite;
+}
+
+.evo-tier6-gibberish {
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.14);
+}
+
+/* --- Cracked Upgrade Tree of Life Button --- */
+@keyframes tree-btn-shatter-shake {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0) rotate(0deg);
+    filter: brightness(1.85);
+  }
+  12% {
+    transform: scale(1.04) translate3d(-4px, 2px, 0) rotate(-1.2deg);
+    filter: brightness(1.45);
+  }
+  26% {
+    transform: scale(0.98) translate3d(4px, -2px, 0) rotate(1.1deg);
+  }
+  44% {
+    transform: translate3d(-3px, 1px, 0) rotate(-0.7deg);
+  }
+  62% {
+    transform: translate3d(2px, -1px, 0) rotate(0.4deg);
+  }
+  80% {
+    transform: translate3d(-1px, 0, 0) rotate(-0.2deg);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0) rotate(0deg);
+    filter: brightness(1);
+  }
+}
+
+.tree-of-life-btn-cracked {
+  box-shadow:
+    inset 0 0 14px rgba(253, 224, 71, 0.22),
+    0 0 16px rgba(245, 158, 11, 0.22),
+    0 0 28px rgba(0, 0, 0, 0.85);
+}
+
+.tree-of-life-btn-shatter {
+  animation: tree-btn-shatter-shake 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* --- Cracked Tree of Life Modal (Tier 6+) --- */
+@keyframes tol-glitch-sweep {
+  0%, 78%, 100% {
+    opacity: 0.12;
+    transform: translateY(0);
+  }
+  80% {
+    opacity: 0.28;
+    transform: translateY(-2px);
+  }
+  83% {
+    opacity: 0.18;
+    transform: translateY(2px);
+  }
+  86% {
+    opacity: 0.32;
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes tol-title-glitch {
+  0%, 80%, 100% {
+    text-shadow: 0 0 12px rgba(253, 224, 71, 0.42);
+    transform: translateX(0);
+  }
+  82% {
+    text-shadow: -2px 0 rgba(254, 240, 138, 0.85), 2px 0 rgba(0, 0, 0, 0.95);
+    transform: translateX(1.2px);
+  }
+  85% {
+    text-shadow: 2px 0 rgba(245, 158, 11, 0.8), -2px 0 rgba(255, 255, 255, 0.65);
+    transform: translateX(-1.4px);
+  }
+  88% {
+    text-shadow: 0 0 18px rgba(253, 224, 71, 0.65);
+    transform: translateX(0);
+  }
+}
+
+@keyframes tol-fissure-glow {
+  0%, 100% {
+    opacity: 0.68;
+    filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.55));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 18px rgba(254, 249, 195, 0.9));
+  }
+}
+
+@keyframes tol-gold-pulse-anim {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes tol-golden-sap-dash {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes tol-corrupt-pulse-anim {
+  0%, 100% {
+    opacity: 0.82;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes tol-corrupt-tendril-wave {
+  0%, 100% {
+    opacity: 0.75;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    opacity: 1;
+    stroke-dashoffset: 14;
+  }
+}
+
+@keyframes tol-gold-sparkle-twinkle {
+  0%, 100% {
+    opacity: 0.22;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+
+.tol-tier6-cracked {
+  border-color: rgba(253, 224, 71, 0.42) !important;
+  box-shadow:
+    0 0 60px rgba(0, 0, 0, 0.96),
+    inset 0 0 42px rgba(253, 224, 71, 0.08),
+    0 0 28px rgba(245, 158, 11, 0.18) !important;
+}
+
+.tol-tier6-glitch-overlay {
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    radial-gradient(circle at 50% 42%, rgba(253, 224, 71, 0.09), transparent 45%),
+    radial-gradient(circle at 50% 92%, rgba(0, 0, 0, 0.75), transparent 52%);
+  animation: tol-glitch-sweep 3.2s steps(2, end) infinite;
+}
+
+.tol-tier6-glitch-title {
+  color: #fef08a;
+  animation: tol-title-glitch 3.6s steps(2, end) infinite;
+}
+
+.tol-tier6-fissure {
+  opacity: 0.94;
+}
+
+.tol-fissure-bleed {
+  animation: tol-fissure-glow 3.4s ease-in-out infinite;
+}
+
+.tol-gold-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tol-gold-pulse-anim 4.4s ease-in-out infinite;
+}
+
+.tol-golden-sap-flow {
+  stroke-dasharray: 12 12;
+  animation: tol-golden-sap-dash 2.2s linear infinite;
+}
+
+.tol-dark-corrupt-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tol-corrupt-pulse-anim 3.8s ease-in-out infinite;
+}
+
+.tol-corrupt-tendril {
+  stroke-dasharray: 16 10;
+  animation: tol-corrupt-tendril-wave 4.2s ease-in-out infinite;
+}
+
+.tol-gold-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tol-gold-sparkle-twinkle 2.8s ease-in-out infinite;
+}
+
+@keyframes tol-inf-card-glow {
+  0%, 100% {
+    box-shadow: 0 0 22px rgba(245, 158, 11, 0.22), inset 0 0 18px rgba(253, 224, 71, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 34px rgba(253, 224, 71, 0.42), inset 0 0 26px rgba(254, 240, 138, 0.14);
+  }
+}
+
+.tol-infinity-node-card {
+  background: linear-gradient(155deg, rgba(24, 17, 5, 0.96) 0%, rgba(7, 5, 9, 0.98) 58%, rgba(28, 18, 4, 0.95) 100%);
+  border-color: rgba(253, 224, 71, 0.58);
+  animation: tol-inf-card-glow 3.6s ease-in-out infinite;
+}
+
+.tol-infinity-node-title {
+  background: linear-gradient(90deg, #fffbeb 0%, #fde047 45%, #f59e0b 70%, #fef9c3 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mu-title-flow 4.8s linear infinite;
+}
+
+/* --- The Button of Infinity (Unique Bespoke Relic) --- */
+@keyframes inf-halo-breathe {
+  0%, 100% {
+    opacity: 0.42;
+    transform: translateY(-50%) scaleX(0.95) scaleY(0.88);
+  }
+  50% {
+    opacity: 0.78;
+    transform: translateY(-50%) scaleX(1.06) scaleY(1.1);
+  }
+}
+
+@keyframes inf-spark-orbit {
+  0% {
+    transform: rotate(var(--orbit-angle, 0deg)) translateX(var(--orbit-dist, 56px)) scale(0.75);
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+    transform: rotate(calc(var(--orbit-angle, 0deg) + 180deg)) translateX(calc(var(--orbit-dist, 56px) + 6px)) scale(1.2);
+  }
+  100% {
+    transform: rotate(calc(var(--orbit-angle, 0deg) + 360deg)) translateX(var(--orbit-dist, 56px)) scale(0.75);
+    opacity: 0.35;
+  }
+}
+
+@keyframes inf-dash-march {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes inf-seam-pulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes inf-lemniscate-glow {
+  0%, 100% {
+    filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.55));
+  }
+  50% {
+    filter: drop-shadow(0 0 14px rgba(255, 251, 235, 0.95));
+  }
+}
+
+@keyframes inf-clasp-pulse {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(253, 224, 71, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(254, 249, 195, 0.9);
+  }
+}
+
+.infinity-relic-stage {
+  isolation: isolate;
+}
+
+.infinity-relic-halo {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(253, 224, 71, 0.28) 0%,
+    rgba(217, 119, 6, 0.14) 44%,
+    rgba(0, 0, 0, 0) 76%
+  );
+  filter: blur(16px);
+  animation: inf-halo-breathe 4.6s ease-in-out infinite;
+}
+
+.infinity-relic-btn {
+  filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.88)) drop-shadow(0 0 22px rgba(245, 158, 11, 0.22));
+}
+
+.infinity-relic-spark {
+  animation: inf-spark-orbit 6.4s linear infinite;
+}
+
+.infinity-relic-inner-dash {
+  animation: inf-dash-march 5.2s linear infinite;
+}
+
+.infinity-relic-seam {
+  animation: inf-seam-pulse 3.1s ease-in-out infinite;
+}
+
+.infinity-relic-clasp {
+  animation: inf-clasp-pulse 3.4s ease-in-out infinite;
+}
+
+.infinity-relic-ring-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mu-spin-slow 12s linear infinite;
+}
+
+.infinity-relic-lemniscate {
+  animation: inf-lemniscate-glow 3.6s ease-in-out infinite;
+}
+
+.infinity-relic-title {
+  background: linear-gradient(90deg, #fffbeb 0%, #fde047 32%, #f59e0b 54%, #fef9c3 78%, #ffffff 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgba(253, 224, 71, 0.35));
+  animation: mu-title-flow 5.6s linear infinite;
+}
+
+/* --- Tier 14 Achievement Card: "unlock the infinity" --- */
+@keyframes t14-card-pulse {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.2), inset 0 0 22px rgba(253, 224, 71, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 34px rgba(253, 224, 71, 0.38), inset 0 0 28px rgba(255, 251, 235, 0.14);
+  }
+}
+
+@keyframes t14-medallion-breathe {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(253, 224, 71, 0.32);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(254, 249, 195, 0.72);
+    transform: scale(1.06);
+  }
+}
+
+.tier14-inf-card {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(253, 224, 71, 0.42);
+  background: radial-gradient(circle at 86% 18%, rgba(255, 255, 255, 0.08), transparent 42%),
+    linear-gradient(135deg, #09070b 0%, #1a1206 50%, #060408 100%);
+}
+
+.tier14-inf-card-unlocked {
+  border-color: rgba(253, 224, 71, 0.78);
+  animation: t14-card-pulse 3.4s ease-in-out infinite;
+}
+
+.tier14-inf-card-locked {
+  opacity: 0.86;
+  border-color: rgba(161, 161, 170, 0.38);
+}
+
+.tier14-inf-crack {
+  background: linear-gradient(
+    118deg,
+    transparent 47%,
+    rgba(0, 0, 0, 0.85) 48.5%,
+    rgba(253, 224, 71, 0.48) 49.6%,
+    rgba(255, 255, 255, 0.6) 50%,
+    rgba(0, 0, 0, 0.8) 51%,
+    transparent 52.5%
+  );
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.tier14-inf-flash-dot {
+  opacity: 0;
+  animation: evo-t6-dot-flash 3.1s ease-in-out infinite;
+}
+
+.tier14-inf-medallion {
+  animation: t14-medallion-breathe 3.2s ease-in-out infinite;
+}
+
+.tier14-inf-ring {
+  animation: mu-spin-slow 9s linear infinite;
+}
+
+.tier14-inf-glyph {
+  filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.75));
+}
+
+.tier14-inf-title {
+  background: linear-gradient(90deg, #fffbeb 0%, #fde047 35%, #f59e0b 65%, #fef9c3 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mu-title-flow 4.2s linear infinite;
+}
+
+.tier14-inf-toast-glow {
+  box-shadow:
+    0 0 28px rgba(253, 224, 71, 0.45),
+    0 12px 34px rgba(0, 0, 0, 0.9),
+    inset 0 0 18px rgba(253, 224, 71, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evo-tier6-glitch-card,
+  .evo-tier6-scanline,
+  .evo-tier6-flash-dot,
+  .evo-tier6-glitch-text,
+  .tree-of-life-btn-shatter,
+  .tol-tier6-glitch-overlay,
+  .tol-tier6-glitch-title,
+  .tol-fissure-bleed,
+  .tol-gold-pulse,
+  .tol-golden-sap-flow,
+  .tol-dark-corrupt-pulse,
+  .tol-corrupt-tendril,
+  .tol-gold-sparkle,
+  .tol-infinity-node-card,
+  .tol-infinity-node-title,
+  .infinity-relic-halo,
+  .infinity-relic-spark,
+  .infinity-relic-inner-dash,
+  .infinity-relic-seam,
+  .infinity-relic-clasp,
+  .infinity-relic-ring-spin,
+  .infinity-relic-lemniscate,
+  .infinity-relic-title,
+  .tier14-inf-card-unlocked,
+  .tier14-inf-flash-dot,
+  .tier14-inf-medallion,
+  .tier14-inf-ring,
+  .tier14-inf-title {
+    animation: none !important;
+  }
+}
+
+:root[data-graphics="low"] .evo-tier6-glitch-card,
+:root[data-graphics="low"] .evo-tier6-scanline,
+:root[data-graphics="low"] .evo-tier6-flash-dot,
+:root[data-graphics="low"] .evo-tier6-glitch-text,
+:root[data-graphics="low"] .tree-of-life-btn-shatter,
+:root[data-graphics="low"] .tol-tier6-glitch-overlay,
+:root[data-graphics="low"] .tol-tier6-glitch-title,
+:root[data-graphics="low"] .tol-fissure-bleed,
+:root[data-graphics="low"] .tol-gold-pulse,
+:root[data-graphics="low"] .tol-golden-sap-flow,
+:root[data-graphics="low"] .tol-dark-corrupt-pulse,
+:root[data-graphics="low"] .tol-corrupt-tendril,
+:root[data-graphics="low"] .tol-gold-sparkle,
+:root[data-graphics="low"] .tol-infinity-node-card,
+:root[data-graphics="low"] .tol-infinity-node-title,
+:root[data-graphics="low"] .infinity-relic-halo,
+:root[data-graphics="low"] .infinity-relic-spark,
+:root[data-graphics="low"] .infinity-relic-inner-dash,
+:root[data-graphics="low"] .infinity-relic-seam,
+:root[data-graphics="low"] .infinity-relic-clasp,
+:root[data-graphics="low"] .infinity-relic-ring-spin,
+:root[data-graphics="low"] .infinity-relic-lemniscate,
+:root[data-graphics="low"] .infinity-relic-title,
+:root[data-graphics="low"] .tier14-inf-card-unlocked,
+:root[data-graphics="low"] .tier14-inf-flash-dot,
+:root[data-graphics="low"] .tier14-inf-medallion,
+:root[data-graphics="low"] .tier14-inf-ring,
+:root[data-graphics="low"] .tier14-inf-title {
+  animation: none !important;
+}
+
+:root[data-graphics="low"] .tol-tier6-cracked,
+:root[data-graphics="low"] .infinity-relic-btn,
+:root[data-graphics="low"] .tier14-inf-card-unlocked,
+:root[data-graphics="low"] .tier14-inf-toast-glow {
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+/* ============================================================================
+   One-Time Infinity Awakening Cutscene & Infinite Seals Styles
+   ============================================================================ */
+
+.infinity-relic-btn-ready {
+  animation: inf-ready-float 3.6s ease-in-out infinite;
+}
+
+@keyframes inf-ready-float {
+  0%, 100% {
+    filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.42));
+  }
+  50% {
+    filter: drop-shadow(0 0 34px rgba(254, 249, 195, 0.78));
+  }
+}
+
+.infinity-violent-glitch {
+  animation: inf-root-violent-shake 0.11s steps(2, end) infinite !important;
+  will-change: transform, filter;
+}
+
+@keyframes inf-root-violent-shake {
+  0% {
+    transform: translate(-18px, 12px) skewX(6deg) scale(1.03);
+    filter: contrast(2.2) saturate(2.5) hue-rotate(-32deg);
+  }
+  20% {
+    transform: translate(22px, -16px) skewX(-8deg) scale(1.05);
+    filter: contrast(2.8) invert(0.25) hue-rotate(44deg);
+  }
+  40% {
+    transform: translate(-14px, -22px) skewY(5deg) scale(1.04);
+    filter: contrast(1.8) saturate(3) hue-rotate(120deg);
+  }
+  60% {
+    transform: translate(26px, 18px) skewX(9deg) scale(1.06);
+    filter: contrast(3) invert(0.65) hue-rotate(-95deg);
+  }
+  80% {
+    transform: translate(-24px, 6px) skewY(-6deg) scale(1.02);
+    filter: contrast(2.4) saturate(0.2) brightness(1.65);
+  }
+  100% {
+    transform: translate(16px, -14px) skewX(-5deg) scale(1.04);
+    filter: contrast(2.6) hue-rotate(180deg);
+  }
+}
+
+.infinity-cutscene-glitch-bg {
+  background: radial-gradient(circle at 50% 50%, rgba(253, 224, 71, 0.18), rgba(0, 0, 0, 0.72));
+  mix-blend-mode: hard-light;
+}
+
+.inf-tear-bar {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.inf-tear-h1 {
+  left: -10%;
+  right: -10%;
+  top: 18%;
+  height: 16px;
+  background: linear-gradient(90deg, #ef4444, #fef08a, #22d3ee, #000000, #ffffff);
+  animation: inf-tear-slide-x 0.13s steps(3, end) infinite;
+}
+
+.inf-tear-h2 {
+  left: -10%;
+  right: -10%;
+  top: 52%;
+  height: 26px;
+  background: linear-gradient(90deg, #000000, #ffffff, #a855f7, #fde047, #000000);
+  animation: inf-tear-slide-x 0.09s steps(2, end) reverse infinite;
+}
+
+.inf-tear-h3 {
+  left: -10%;
+  right: -10%;
+  top: 78%;
+  height: 14px;
+  background: linear-gradient(90deg, #22d3ee, #000000, #f59e0b, #ffffff);
+  animation: inf-tear-slide-x 0.11s steps(4, end) infinite;
+}
+
+.inf-tear-v1 {
+  top: -10%;
+  bottom: -10%;
+  left: 24%;
+  width: 18px;
+  background: linear-gradient(180deg, #fde047, #000000, #38bdf8, #ffffff);
+  animation: inf-tear-slide-y 0.12s steps(3, end) infinite;
+}
+
+.inf-tear-v2 {
+  top: -10%;
+  bottom: -10%;
+  left: 73%;
+  width: 22px;
+  background: linear-gradient(180deg, #ffffff, #ef4444, #000000, #fef08a);
+  animation: inf-tear-slide-y 0.1s steps(2, end) reverse infinite;
+}
+
+.inf-tear-d1 {
+  inset: 0;
+  background: repeating-linear-gradient(
+    -35deg,
+    transparent 0px,
+    transparent 26px,
+    rgba(255, 255, 255, 0.28) 27px,
+    rgba(253, 224, 71, 0.32) 30px,
+    transparent 31px
+  );
+  animation: inf-tear-diag 0.14s steps(2, end) infinite;
+}
+
+.inf-tear-d2 {
+  inset: 0;
+  background: repeating-linear-gradient(
+    35deg,
+    transparent 0px,
+    transparent 38px,
+    rgba(56, 189, 248, 0.28) 39px,
+    rgba(239, 68, 68, 0.32) 42px,
+    transparent 43px
+  );
+  animation: inf-tear-diag 0.1s steps(2, end) reverse infinite;
+}
+
+@keyframes inf-tear-slide-x {
+  0% { transform: translateX(-8%) translateY(-4vh); }
+  50% { transform: translateX(9%) translateY(6vh); }
+  100% { transform: translateX(-4%) translateY(-2vh); }
+}
+
+@keyframes inf-tear-slide-y {
+  0% { transform: translateY(-10%) translateX(-6vw); }
+  50% { transform: translateY(10%) translateX(8vw); }
+  100% { transform: translateY(-4%) translateX(3vw); }
+}
+
+@keyframes inf-tear-diag {
+  0% { transform: translate(-24px, 16px) scale(1.06); opacity: 0.72; }
+  50% { transform: translate(26px, -18px) scale(1.12); opacity: 0.96; }
+  100% { transform: translate(-12px, -10px) scale(1.04); opacity: 0.55; }
+}
+
+.infinity-cutscene-strobe {
+  background: rgba(255, 255, 255, 0.16);
+  animation: inf-strobe-flash 0.08s steps(2, end) infinite;
+}
+
+@keyframes inf-strobe-flash {
+  0% { opacity: 0.9; background: rgba(255, 255, 255, 0.24); }
+  50% { opacity: 0.1; background: rgba(0, 0, 0, 0.65); }
+  100% { opacity: 0.65; background: rgba(253, 224, 71, 0.22); }
+}
+
+.infinity-extinction-text {
+  color: #fef08a;
+  text-shadow:
+    0 0 12px rgba(254, 240, 138, 0.95),
+    0 0 28px rgba(250, 204, 21, 0.78),
+    0 0 54px rgba(245, 158, 11, 0.55);
+}
+
+.infinity-type-cursor {
+  background: #fef9c3;
+  box-shadow: 0 0 12px rgba(254, 240, 138, 0.95);
+  animation: inf-cursor-blink 0.65s steps(1, end) infinite;
+}
+
+@keyframes inf-cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.infinity-earth-text-pop {
+  animation: inf-earth-pop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes inf-earth-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.infinity-earth-caption {
+  text-shadow:
+    0 0 16px rgba(125, 211, 252, 0.92),
+    0 0 36px rgba(14, 165, 233, 0.62),
+    0 4px 18px rgba(0, 0, 0, 0.95);
+}
+
+.infinite-seals-btn {
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 10px rgba(253, 224, 71, 0.16));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .infinity-relic-btn-ready,
+  .infinity-violent-glitch,
+  .inf-tear-bar,
+  .infinity-cutscene-strobe,
+  .infinity-type-cursor,
+  .infinity-earth-text-pop {
+    animation: none !important;
+  }
+}
+
+
